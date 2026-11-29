@@ -91,6 +91,21 @@ These settings live in `configs/protocol.yaml` and follow Chapter 5.
 
 Indian Pines, Pavia University, Salinas Valley, Houston 2013 and Botswana. Sensors, sizes and file names are in `configs/datasets.yaml`, and download notes are in `data/README.md`.
 
+## Reported results (Overall Accuracy)
+
+These are the values reported in thesis Chapter 10 (Tables 10.1, 10.2 and 10.5), mean over 10 runs on a 70/30 stratified split. They come from the thesis, not from running this code, and they predate the 5 x 10 split protocol above.
+
+| Dataset | Baseline HED | ILS-HED | Baseline WS | WS-GA | Baseline GA | DE-GA |
+|---|---|---|---|---|---|---|
+| Indian Pines | 72.4 % | 78.9 % | 75.3 % | 91.2 % | 74.1 % | 70.6 % |
+| Pavia University | 81.2 % | 86.7 % | 81.0 % | 96.5 % | 79.8 % | 76.2 % |
+| Salinas Valley | 85.6 % | 90.3 % | 88.2 % | 98.9 % | 86.2 % | 82.5 % |
+| Houston | 68.9 % | 75.1 % | 71.5 % | 88.7 % | 70.9 % | 67.4 % |
+| Botswana | 70.1 % | 76.4 % | 73.8 % | 90.4 % | 72.3 % | 69.0 % |
+
+- WS-GA and ILS-HED improve significantly on their baselines (p < 0.01, paired t-test, as reported in Chapter 10).
+- For thresholding, ILS reproduces Baseline GA quality at lower cost (no significant difference, p > 0.05). DE-GA does worse than Baseline GA on every dataset (p < 0.001), so Baseline GA is the best thresholding result.
+
 ## Points to check against the thesis
 
 Some details are reimplemented from the thesis text and need a check before numbers from this code go into a chapter.
