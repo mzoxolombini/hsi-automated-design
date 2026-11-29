@@ -1,0 +1,30 @@
+# Strand 3: watershed transform (thesis Ch. 9).
+# PSO benchmark automates one parameter (gradient threshold); WS-GA jointly optimises
+# preprocessing, segmentation and classification parameters.
+paradigm: watershed
+
+baseline:
+  name: marker_controlled_watershed
+  defaults: { n_pca: 3, sigma: 1.0, tau_grad: 0.5, s_min: 20, classifier: svm }
+
+search_space:
+  n_pca:      { type: int,   low: 1,    high: 10,   levels: [1, 3, 5, 7, 10] }
+  sigma:      { type: float, low: 0.1,  high: 5.0,  levels: [0.1, 0.5, 1.0, 2.0, 5.0] }
+  tau_grad:   { type: float, low: 0.01, high: 0.99, levels: [0.05, 0.25, 0.5, 0.75, 0.95] }
+  s_min:      { type: int,   low: 1,    high: 500,  levels: [1, 10, 20, 100, 500] }
+  classifier: { type: cat,   levels: [svm, rf, knn] }
+
+fitness:                          # validation fitness, inner split only
+  w_oa: 0.55
+  w_aa: 0.45
+  coverage_target: 0.95
+  max_regions: 500
+
+budget: 5000                      # WS-GA 50 x 100; same budget to SMAC
+
+hla:
+  pso_benchmark: { params: [tau_grad], particles: 20, iterations: 50, w: 0.7, c1: 1.5, c2: 1.5 }
+  ws_ga:         { population: 50, generations: 100, pc: 0.8, pm: 0.1, elitism: 0.1, patience: 10 }
+
+doe: [ofat, grid, taguchi, smac]
+bridging: true                    # also run the 200-per-class split on Indian Pines and Salinas

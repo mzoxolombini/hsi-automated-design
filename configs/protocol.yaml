@@ -1,0 +1,30 @@
+# Evaluation protocol shared by all four strands (thesis Ch. 5).
+
+split:
+  train_fraction: 0.70          # uniform 70/30 stratified split over labelled pixels
+  inner_train_fraction: 0.75    # 70% train split is cut again 75/25 into inner-train / validation
+  inner_seed: 7
+  split_seeds: [0, 1, 2, 3, 4]  # five independent 70/30 splits (multi-split variance protocol)
+  run_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]  # ten algorithm runs inside each split -> 5 x 10 grid
+
+spatial_check:                  # spatially disjoint block split
+  block_size: 8
+  draws: 5
+  train_fraction: 0.70
+
+bridging:                       # community-standard split, watershed strand only (Indian Pines, Salinas)
+  per_class: 200
+  datasets: [indian_pines, salinas_valley]
+
+metrics: [oa, aa, miou, per_class_f1, mf1, purity]   # scope item 4; latency/energy are out of scope
+
+stats:
+  replicate_unit: split         # n = 5 split-level means per scene
+  alpha: 0.05
+  t_test: one_sided_paired      # df = 4, critical t = 2.132 at 95%
+  nonparametric: wilcoxon
+  correction: holm              # 4 strands x 5 scenes = 20 p-values per metric
+  effect_size: cohens_d
+
+doe:                            # LLA opponents, same fitness and matched budget as each HLA
+  methods: [ofat, grid, taguchi, smac]
