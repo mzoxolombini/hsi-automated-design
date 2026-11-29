@@ -1,0 +1,51 @@
+# Strand 2: region growing (thesis Ch. 8).
+# Baseline: transferred MRG-ASVM. HLA: LLM-driven (EoH-style) rewrite of the region-forming and
+# region-description code. Proposed design must keep the four parts of the growth rule.
+paradigm: region_growing
+
+baseline:
+  name: mrg_asvm
+  defaults:
+    intensity_threshold: 0.04     # T_I
+    orientation_threshold: 10     # T_O, degrees
+    grid: 3                       # g x g cells
+    feature_set: glcm_mean
+    kernel: linear
+    C: 1.0
+
+search_space:                     # Table "Factors and levels for the DoE competitor"
+  intensity_threshold:   { type: float, low: 0.01, high: 0.12, levels: [0.02, 0.03, 0.04, 0.06, 0.10] }
+  orientation_threshold: { type: float, low: 2,    high: 40,   levels: [5, 10, 15, 20, 30] }
+  grid:                  { type: int,   low: 1,    high: 5,    levels: [1, 2, 3, 4, 5] }
+  feature_set:           { type: cat, levels: [glcm, mean, glcm_mean, mean_pcstd, glcm_mean_std] }
+  kernel:                { type: cat, levels: [linear, rbf_0.1, rbf_1, rbf_10, rbf_100] }
+  C:                     { type: float, low: 0.01, high: 10000, log: true, levels: [0.1, 1, 10, 100, 1000] }
+
+budget: 25                        # 1 seed design + 24 generated
+
+hla:
+  llm:
+    framework: eoh
+    population: 4                 # mu
+    offspring: 4                  # lambda
+    operators: [E1, E2, M1, M2]
+    generations: 8
+    parent_selection: rank_proportional
+    time_limit_s: 300
+    hard_timeout_s: 600
+    region_grouped_holdout: 0.25
+    client: manual                # manual | anthropic | openai | ollama
+    model: claude-opus-5-5
+    log_dir: results/llm_logs
+  growth_rule_constraints:        # a design counts as region growing only if it keeps all four
+    - seeds_by_histogram_frequency
+    - distance_threshold_to_seed
+    - orientation_constraint
+    - growth_within_grid_cells
+
+doe: [ofat, grid, taguchi, smac]
+grid_search_levels:               # 2 x 2 x 2 x 3 = 24 evaluations
+  intensity_threshold: [0.03, 0.06]
+  grid: [1, 3]
+  C: [1, 100]
+  kernel: [linear, rbf_1, rbf_10]

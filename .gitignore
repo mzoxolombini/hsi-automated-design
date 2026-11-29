@@ -41,3 +41,8 @@ coverage.xml
 
 # Windows
 Thumbs.db
+
+# Split masks and LLM logs are written under results/ (ignored above); keep data/README.md
+!data/README.md
+data/raw/*
+!data/raw/.gitkeep

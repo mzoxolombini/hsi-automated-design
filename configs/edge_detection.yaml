@@ -1,0 +1,29 @@
+# Strand 4: edge detection (thesis Ch. 10).
+# Frozen HED backbone, selectively augmented with parameterised classical detectors, fused by a
+# learned 1x1 layer and selected by an iterated-local-search hyper-heuristic (ILS-HED).
+paradigm: edge_detection
+
+baseline:
+  name: hed
+  backbone: vgg16
+  pretrained: true
+  input: pca3                     # first three principal components as the RGB input
+  edge_to_regions: watershed      # edge map -> regions -> SVM majority labelling
+
+search_space:                     # primitive pool for the hyper-heuristic
+  canny:     { thresholds: [[30, 90], [50, 150], [75, 225]], apertures: [3, 5, 7] }
+  sobel:     { ksize: [3, 5, 7, 9] }
+  laplacian: { ksize: [3, 5, 7, 9] }
+  gabor:     { orientations: [4, 8, 12], wavelengths: [4, 8, 16], bandwidths: [0.5, 1.0, 2.0] }
+
+budget: 250                       # 50 ILS iterations x 5 fusion epochs; same count to SMAC / Taguchi
+
+hla:
+  ils:
+    iterations: 50
+    patience: 10
+    fusion_epochs: 5
+    moves: [add, remove, swap]
+    loss: weighted_bce
+
+doe: [ofat, grid, taguchi, smac]

@@ -1,0 +1,31 @@
+# Strand 1: multilevel thresholding (thesis Ch. 7).
+# Search-driven configuration of the baseline GA thresholder under an equalised evaluation budget.
+paradigm: thresholding
+
+baseline:                         # replicated classical baseline (the LLA being configured)
+  optimiser: ga
+  objective: otsu                 # between-class variance on the reduced image
+  reduction: pca1                 # threshold the first principal component
+  k_values: [2, 10]               # number of thresholds; extend as in Ch. 7
+  defaults: { population: 30, generations: 50, pc: 0.8, pm: 0.1 }
+
+otsu_evaluations:                 # every configured GA run gets the same Otsu-evaluation cap
+  "2": 2500                       # (generations are cut to cap // population when needed)
+  "10": 10000
+
+budget: 25                        # configurations each HLA / DoE opponent may evaluate
+                                  # CHECK against Ch. 7 / Table "DoE opponent applied to each strand"
+
+search_space:                     # GA hyperparameters searched by the HLA and the DoE opponents
+  population:  { type: int,   low: 10,   high: 100, levels: [10, 20, 30, 50, 100] }
+  generations: { type: int,   low: 10,   high: 200, levels: [10, 25, 50, 100, 200] }
+  pc:          { type: float, low: 0.5,  high: 1.0, levels: [0.5, 0.6, 0.8, 0.9, 1.0] }
+  pm:          { type: float, low: 0.01, high: 0.3, levels: [0.01, 0.05, 0.1, 0.2, 0.3] }
+
+hla:                              # automated design strategies compared in Ch. 7
+  ils:     { kind: trajectory, perturbation_strength: 0.2 }       # ILS-GA
+  sa:      { kind: single_point, t0: 1.0, cooling: 0.95 }         # SA-GA
+  meta_ga: { kind: multipoint, population: 10, pc: 0.9, pm: 0.2 } # GA-GA
+  de:      { kind: multipoint, population: 10, F: 0.5, CR: 0.9 }
+
+doe: [ofat, grid, taguchi, smac]

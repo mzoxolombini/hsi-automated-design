@@ -1,0 +1,58 @@
+# Scope item 3: five public benchmark scenes (thesis Table "Standard hyperspectral benchmark datasets").
+# Put the .mat files in data/raw/. `cube_key` / `gt_key` are the variable names inside each file.
+indian_pines:
+  file: Indian_pines_corrected.mat
+  gt_file: Indian_pines_gt.mat
+  cube_key: indian_pines_corrected
+  gt_key: indian_pines_gt
+  sensor: AVIRIS
+  shape: [145, 145, 200]
+  classes: 16
+  resolution_m: 20
+  notes: agriculture, mixed pixels
+
+pavia_university:
+  file: PaviaU.mat
+  gt_file: PaviaU_gt.mat
+  cube_key: paviaU
+  gt_key: paviaU_gt
+  sensor: ROSIS
+  shape: [610, 340, 103]
+  classes: 9
+  resolution_m: 1.3
+  notes: urban, high resolution
+
+salinas_valley:
+  file: Salinas_corrected.mat
+  gt_file: Salinas_gt.mat
+  cube_key: salinas_corrected
+  gt_key: salinas_gt
+  sensor: AVIRIS
+  shape: [512, 217, 204]
+  classes: 16
+  resolution_m: 3.7
+  notes: vegetation, spectral variability
+
+houston:
+  # Houston 2013 (IEEE GRSS DFC). The thesis uses the 70/30 protocol, not the DFC split,
+  # so numbers are not comparable with DFC-protocol papers.
+  file: Houston.mat
+  gt_file: Houston_gt.mat
+  cube_key: Houston
+  gt_key: Houston_gt
+  sensor: CASI
+  shape: [349, 1905, 144]
+  classes: 15
+  resolution_m: 2.5
+  notes: complex urban gradient
+
+botswana:
+  file: Botswana.mat
+  gt_file: Botswana_gt.mat
+  cube_key: Botswana
+  gt_key: Botswana_gt
+  sensor: Hyperion
+  shape: [1476, 256, 145]
+  classes: 14
+  resolution_m: 30
+  notes: savanna, atmospheric noise
