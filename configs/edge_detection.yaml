@@ -1,29 +1,27 @@
-# Strand 4: edge detection (thesis Ch. 10).
-# Frozen HED backbone, selectively augmented with parameterised classical detectors, fused by a
-# learned 1x1 layer and selected by an iterated-local-search hyper-heuristic (ILS-HED).
-paradigm: edge_detection
+# Edge detection (thesis Ch. 9). LLA: fixed HED side outputs fused with classical detectors.
+hed:
+  weights: data/weights/hed_bsds500.weights.h5
+  pipeline: caffe                 # caffe | imagenet, see docs/hed_pipelines.md
 
-baseline:
-  name: hed
-  backbone: vgg16
-  pretrained: true
-  input: pca3                     # first three principal components as the RGB input
-  edge_to_regions: watershed      # edge map -> regions -> SVM majority labelling
-
-search_space:                     # primitive pool for the hyper-heuristic
+detectors:                        # settings of each detector, in gene order; gene value 0 = absent
   canny:     { thresholds: [[30, 90], [50, 150], [75, 225]], apertures: [3, 5, 7] }
-  sobel:     { ksize: [3, 5, 7, 9] }
-  laplacian: { ksize: [3, 5, 7, 9] }
+  sobel:     { kernels: [3, 5, 7, 9] }
+  laplacian: { kernels: [3, 5, 7, 9] }
   gabor:     { orientations: [4, 8, 12], wavelengths: [4, 8, 16], bandwidths: [0.5, 1.0, 2.0] }
+                                  # 10 x 5 x 5 x 28 = 7,000 configurations
 
-budget: 250                       # 50 ILS iterations x 5 fusion epochs; same count to SMAC / Taguchi
+fusion:
+  pair_distance: 15               # pixels
+  C: 1.0                          # L2 penalty of the class-balanced logistic regression
+  test_pixel_share: 0.10          # test pixels whose pairs give the test edge loss
+
+baseline:                         # TG-HED: Taguchi L16(4^5); gene values, 0 = absent
+  factors:
+    canny: [0, 1, 5, 9]           # (30, 90) aperture 3; (50, 150) aperture 5; (75, 225) aperture 7
+    sobel: [0, 1, 2, 4]           # kernels 3, 5, 9
+    laplacian: [0, 1, 2, 4]
+    gabor: [0, 2, 14, 26]         # (4, 4, 1.0); (8, 8, 1.0); (12, 16, 1.0)
 
 hla:
-  ils:
-    iterations: 50
-    patience: 10
-    fusion_epochs: 5
-    moves: [add, remove, swap]
-    loss: weighted_bce
-
-doe: [ofat, grid, taguchi, smac]
+  runs: 30
+  ils: { patience: 10 }           # ILS-HED: add, remove or swap one detector

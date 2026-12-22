@@ -1,0 +1,24 @@
+# Values the thesis reports that do not depend on a random seed. `hsi-ad check` recomputes them.
+#   feature_pcs, design_pixels   Ch. 6
+#   ws                           Ch. 8, Table "Watershed designs selected by the Taguchi DoE"
+#   llm_mrg_regions              Appendix, feedback of search 2 (the growth step of LLM-MRG)
+indian_pines:
+  feature_pcs: 25
+  design_pixels: 1046
+  ws: { design: { sigma: 1.0, g: morph_pc1, m: 2, h: 0.15, c: 0.0, A: 20 }, score: 0.834538, regions: 88 }
+  llm_mrg_regions: 7122
+pavia_university:
+  feature_pcs: 4
+  design_pixels: 4277
+  ws: { design: { sigma: 1.0, g: sup_sobel, m: 2, h: 0.03, c: 0.0, A: 0 }, score: 0.853260, regions: 4977 }
+  llm_mrg_regions: 59136
+salinas_valley:
+  feature_pcs: 3
+  design_pixels: 5415
+  ws: { design: { sigma: 3.0, g: rcmg, m: 3, h: 0.15, c: 0.0, A: 50 }, score: 0.862343, regions: 71 }
+  llm_mrg_regions: 25564
+botswana:
+  feature_pcs: 4
+  design_pixels: 325
+  ws: { design: { sigma: 1.0, g: sobel_pc1, m: 2, h: 0.07, c: 0.0, A: 10 }, score: 0.933975, regions: 7018 }
+  llm_mrg_regions: 129486

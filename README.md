@@ -2,118 +2,130 @@
 
 Code for the PhD thesis *Automated Design of Hyperspectral Image Segmentation* (Mzoxolo Mbini, University of Pretoria).
 
-The repository follows the scope in Chapter 1 of the thesis. A computational-intelligence search, the **high-level algorithm (HLA)**, searches a space of predefined algorithmic primitives and parameters to build or configure a segmentation algorithm for each of four classical paradigms. Each result is compared with the most widely used baseline for that paradigm, tuned by Grid Search and Design of Experiments, the **low-level algorithm (LLA)**. Everything runs on five public benchmark scenes and is scored on segmentation accuracy only.
+A meta-optimiser, the high-level algorithm (HLA), designs a classical segmentation method or its base optimiser, the low-level algorithm (LLA). Each automated design is compared with the same method configured by design of experiments (DoE), on four hyperspectral scenes and the same 30 test runs.
 
-## Scope at a glance
+| Paradigm | Chapter | LLA | Baseline | HLA | What is designed |
+|---|---|---|---|---|---|
+| Multilevel thresholding | 7 | ABC maximising Kapur's entropy | Taguchi L16 | ILS and GA | colony size, limit, cycles, step range |
+| Watershed transform | 8 | Marker-controlled watershed | Taguchi L16 | PSO and GA | smoothing, gradient, bands, marker depth, compactness, minimum area |
+| Edge detection | 9 | Fixed HED side outputs fused with classical detectors | Taguchi L16, and HED alone | ILS | which of Canny, Sobel, Laplacian and Gabor to add, and their settings |
+| Region growing | 10 | MRG-ASVM | MRG-ASVM, and OFAT, grid search, Taguchi L25 and SMAC | LLM-driven evolutionary search | the code that forms and describes regions |
 
-| Scope item (Ch. 1) | Where it lives |
-|---|---|
-| Automated design: HLA searching primitives | `src/hsi_ad/hla/` (ILS, SA, meta-GA, DE, PSO, LLM/EoH), `src/hsi_ad/core/search_space.py` |
-| Baseline per paradigm, tuned by Grid Search / DoE (LLA) | `src/hsi_ad/paradigms/*`, `src/hsi_ad/lla/doe.py` (OFAT, grid, Taguchi L25, SMAC) |
-| Equal budget, same fitness for both sides | `src/hsi_ad/core/budget.py`, `src/hsi_ad/core/fitness.py` |
-| Five benchmark datasets | `configs/datasets.yaml`, `src/hsi_ad/data/` |
-| Metrics: OA, AA, mIoU, per-class F1, mF1 (+ region purity) | `src/hsi_ad/evaluation/metrics.py` |
-| Hypothesis tests, robustness, generalisation | `src/hsi_ad/evaluation/stats.py`, `src/hsi_ad/data/splits.py` |
-| Out of scope | embedded latency and energy measurements |
+## Install
 
-### The four strands
+Python 3.10 or newer. The thesis used 3.13.
 
-| Paradigm | Baseline (LLA) | Automated design (HLA) | Thesis chapter | Config |
-|---|---|---|---|---|
-| Multilevel thresholding | GA maximising multilevel Otsu on PC1 | ILS, SA (single-point), meta-GA and DE (multipoint) configure the GA | 7 | `configs/thresholding.yaml` |
-| Region growing | MRG-ASVM on the V channel | LLM-driven EoH search that rewrites the region-forming and region-description code | 8 | `configs/region_growing.yaml` |
-| Watershed | Marker-controlled watershed | PSO on the gradient threshold; WS-GA jointly over PCA, smoothing, gradient threshold, minimum region size and classifier | 9 | `configs/watershed.yaml` |
-| Edge detection | HED (VGG16) edge map | ILS hyper-heuristic adds classical detectors (Canny, Sobel, Laplacian, Gabor) through a learned 1x1 fusion | 10 | `configs/edge_detection.yaml` |
+```bash
+pip install -e ".[all]"       # everything
+pip install -e .              # thresholding, watershed and region growing without SMAC
+```
 
-Every strand also faces the four DoE opponents (OFAT, grid search, Taguchi L25(5^6), SMAC) with the same validation fitness and a matched evaluation budget.
+The extras are `hed` (PyTorch, for edge detection), `smac`, `llm` (API clients) and `dev` (tests). Install in editable mode, because the configs are read from the repository.
+
+```bash
+hsi-ad demo                   # every paradigm on a small synthetic scene, under a minute
+pytest
+```
+
+## Data
+
+Put the four scenes in `data/raw/` and the HED weights in `data/weights/`. File names and sources are in [`data/README.md`](data/README.md).
+
+```bash
+hsi-ad check                  # recomputes the seed-free values of the thesis
+```
+
+`check` compares the number of PCs, the size of the design split, the global score and regions of the Taguchi watershed designs, and the regions grown by LLM-MRG with `configs/reference.yaml`.
+
+## Run the experiments
+
+```bash
+hsi-ad prepare                          # 30 splits per scene, SVM settings and pixel labels (shared)
+
+hsi-ad tune thresholding                # Taguchi baseline and 30 runs of each HLA
+hsi-ad test thresholding                # 30 test runs of the reported designs
+hsi-ad report thresholding              # tables and Wilcoxon tests
+
+hsi-ad tune watershed                   # the same three steps for watershed and edge_detection
+hsi-ad tune edge_detection
+
+hsi-ad tune region_growing              # GOA feature selection and the four DoE plans
+hsi-ad llm --search 1                   # one LLM search; the thesis ran three
+hsi-ad test region_growing
+hsi-ad report region_growing
+```
+
+Add `--dataset indian_pines` to run one scene. Results go to `results/`, and a step that has already finished isn't repeated.
+
+Two steps are slow on two cores. Tuning thresholding with 30 runs per HLA takes hours per scene, and scoring all 14,000 watershed designs takes from a few minutes (Indian Pines) to over an hour (Botswana).
+
+### The LLM search
+
+By default the search is manual, as in the thesis. It writes `prompt_001.md` and waits for `reply_001.md`, which should come from a new LLM session that is given only the prompt. `--client anthropic`, `openai` or `ollama` sends the prompts through an API. Every prompt, reply, design and score is stored in `results/region_growing/llm_search_<n>/`, and an interrupted search continues from there.
+
+A design is Python code, and the harness runs it in a separate process with a time limit. That stops crashes and endless loops. It isn't a security sandbox, so run searches in a container if you don't trust the model.
+
+LLM-MRG, the design reported in the thesis, is in [`designs/llm_mrg.py`](src/hsi_ad/paradigms/region_growing/designs/llm_mrg.py). `test` uses it without a search. To test other designs, add their `.py` paths to `test.designs` in `configs/region_growing.yaml`.
+
+## Protocol
+
+The settings are in `configs/protocol.yaml` and follow Chapter 6.
+
+- **Scenes:** Indian Pines, Pavia University, Salinas Valley and Botswana.
+- **Splits:** 30 random splits per scene, shared by all paradigms. Training takes 10% of every class, at least 10 pixels.
+- **Design split:** edge detection and region growing choose their designs on one extra split (seed 42). Its pixels are removed from their test sets.
+- **Block split:** region growing is also tested on 30 draws of whole blocks from a 16 x 16 grid.
+- **Classifier:** an RBF SVM on the PCs that explain 99% of the variance, followed by a majority vote in each region. Region growing classifies region features instead.
+- **Measures:** OA, AA and kappa, plus the objective of each paradigm, PSNR and MSE, and the search cost.
+- **Tests:** paired Wilcoxon signed-rank over the 30 runs with the Holm correction, and Mann-Whitney U between PSO-WS and GA-WS.
+- **Seeds:** each scene has a master seed drawn from the clock and stored in `results/shared/<scene>/seeds.json`. Set `master_seed` in the config to repeat a run.
+
+## How closely it reproduces the thesis
+
+The accuracies in the thesis are in [`docs/results.md`](docs/results.md). A new run draws new splits, so its means differ slightly from those tables.
+
+Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana wasn't available for this check.
+
+| Value | Scene | Thesis | This code |
+|---|---|---|---|
+| WS design, global score | Indian Pines / Pavia / Salinas | 0.834538 / 0.853260 / 0.862343 | identical |
+| WS design, regions | Indian Pines / Pavia / Salinas | 88 / 4,977 / 71 | identical |
+| Best global score of all 14,000 designs | Indian Pines | 0.831736 | identical |
+| LLM-MRG, regions | Indian Pines / Pavia / Salinas | 7,122 / 59,136 / 25,564 | identical |
+| LLM-MRG, OA | Indian Pines / Pavia / Salinas | 97.60 / 99.83 / 99.92 | 97.60 / 99.82 / 99.92 |
+| LLM-MRG, OA on the block split | Indian Pines / Pavia / Salinas | 64.73 / 87.09 / 94.91 | 63.82 / 85.41 / 93.33 |
+| Baseline MRG, OA | Indian Pines / Salinas | 77.10 / 92.49 | 76.88 / 92.61 |
+| WS, OA | Indian Pines / Salinas | 75.85 / 76.13 | 76.72 / 76.40 |
+| HED alone, test edge loss | Indian Pines / Salinas | 1.0428 / 0.7074 | 1.0437 / 0.6912 |
+| HED alone, OA | Indian Pines / Salinas | 86.25 / 91.67 | 87.17 / 91.59 |
+| ABC at K = 9, OA | Indian Pines | 76.37 | 76.82 |
+
+Three details aren't stated in the thesis, or differ from its text:
+
+- **HED pipeline.** Chapter 9 describes ImageNet standardisation and pooling that rounds down. The results match a different pipeline, which is the default here. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
+- **ABC.** Chapter 6 says the ABC was written in C. Here it's compiled with Numba, so no C compiler is needed.
+- **Linear SVM in region growing.** It stops after 200,000 iterations (`LINEAR_SVM_ITERATIONS` in `harness.py`), because some DoE settings may not finish otherwise.
+
+The designs LLM-S1 and LLM-S3 and the archive of the three searches (`llm_search_records.zip`) aren't in this repository.
 
 ## Layout
 
 ```
-configs/                 datasets, shared protocol, one file per strand (factors, levels, budgets)
-data/raw/                put the .mat files here (not committed, see data/README.md)
+configs/                    scenes, protocol, one file per paradigm, reference values
+data/                       scenes and HED weights (not committed)
+docs/                       thesis results, notes on the HED pipelines
 src/hsi_ad/
-  core/                  search space, budget, pipeline interface, shared labelling, fitness
-  data/                  dataset loader, synthetic scene, 70/30 / inner / block / bridging splits
-  lla/doe.py             OFAT, grid search, Taguchi L25 with S/N main effects, SMAC
-  hla/optimisers.py      ILS, SA, meta-GA, DE, PSO over the unit-cube encoding
-  hla/llm/               EoH search (E1, E2, M1, M2), LLM clients, region-grouped fitness
-  paradigms/             thresholding, region_growing, watershed, edge_detection
-  evaluation/            metrics (OA, AA, kappa, mIoU, F1, mF1, purity) and statistics
-  experiments/           runner, split-level analysis, CLI
-tests/                   unit and end-to-end tests on a synthetic scene
+  data/                     loading, PCA and derived images, splits
+  classify.py, regions.py   pixel SVM, connected regions, majority vote
+  doe/                      Taguchi arrays, OFAT, grid search, SMAC
+  hla/search.py             ILS, GA and PSO over discrete design spaces
+  hla/llm/                  LLM search: prompts, clients, evolution
+  paradigms/                the four segmentation methods
+  evaluation/               measures and statistical tests
+  experiments/              the experiments of Chapters 7 to 10 and the command line
+tests/
 ```
-
-## Install
-
-```bash
-pip install -e ".[dev]"          # core: thresholding, watershed, region growing, DoE
-pip install -e ".[hed]"          # adds torch for the HED backbone
-pip install -e ".[smac]"         # adds the SMAC opponent
-pip install -e ".[llm]"          # adds API clients for the LLM search (manual mode needs none)
-```
-
-Python 3.9 or newer. Install in editable mode so the package can find `configs/`.
-
-## Usage
-
-```bash
-# quick check of every strand on a small synthetic scene
-hsi-ad demo
-
-# full protocol for one strand: 5 splits x (baseline + DoE + HLA) x 10 run seeds
-hsi-ad run --paradigm watershed --dataset indian_pines
-
-# selected methods, the spatially disjoint 8x8 block check, or the 200-per-class bridging split
-hsi-ad run --paradigm thresholding --dataset all --k 10 --methods baseline,grid,taguchi,sa,de
-hsi-ad run --paradigm edge_detection --dataset pavia_university --split block
-
-# split-level paired tests (df = 4), Wilcoxon cross-check, Holm correction, Cohen's d
-hsi-ad compare results/watershed/*.jsonl --enhanced ws_ga --opponent smac --metric oa
-
-# LLM automated design of region growing (manual mode writes prompts to results/llm_logs/)
-hsi-ad llm --client manual
-```
-
-Results are appended to `results/<paradigm>/<dataset>_<split>.jsonl`, one line per split, method and run seed, with the chosen configuration, the budget actually used and every metric. The split masks are saved next to them so all strands can reuse identical pixels.
-
-## Protocol
-
-These settings live in `configs/protocol.yaml` and follow Chapter 5.
-
-- Uniform 70/30 stratified split of labelled pixels. Tuning uses only the 70% part, cut again 75/25 (seed 7) into inner-train and validation. The 30% test split is touched once, for the final evaluation.
-- Five independent splits with ten run seeds each, a 5 x 10 grid per scene and method. The split is the replicate unit for the hypothesis test, so n = 5 and the one-sided critical t is 2.132 at 95%.
-- Holm's step-down correction across 4 strands x 5 scenes = 20 p-values per metric. A strand only claims to beat its best DoE opponent if the claim survives the correction.
-- Robustness is the across-split SD of OA. Generalisation is checked within a scene with the 8x8 block split and across scenes by requiring the gain on every dataset.
-- Absolute 70/30 numbers are not comparable with papers that use fixed-count or DFC splits. The watershed strand has a 200-per-class bridging run for that.
-
-## Datasets
-
-Indian Pines, Pavia University, Salinas Valley, Houston 2013 and Botswana. Sensors, sizes and file names are in `configs/datasets.yaml`, and download notes are in `data/README.md`.
-
-## Reported results (Overall Accuracy)
-
-These are the values reported in thesis Chapter 10 (Tables 10.1, 10.2 and 10.5), mean over 10 runs on a 70/30 stratified split. They come from the thesis, not from running this code, and they predate the 5 x 10 split protocol above.
-
-| Dataset | Baseline HED | ILS-HED | Baseline WS | WS-GA | Baseline GA | DE-GA |
-|---|---|---|---|---|---|---|
-| Indian Pines | 72.4 % | 78.9 % | 75.3 % | 91.2 % | 74.1 % | 70.6 % |
-| Pavia University | 81.2 % | 86.7 % | 81.0 % | 96.5 % | 79.8 % | 76.2 % |
-| Salinas Valley | 85.6 % | 90.3 % | 88.2 % | 98.9 % | 86.2 % | 82.5 % |
-| Houston | 68.9 % | 75.1 % | 71.5 % | 88.7 % | 70.9 % | 67.4 % |
-| Botswana | 70.1 % | 76.4 % | 73.8 % | 90.4 % | 72.3 % | 69.0 % |
-
-- WS-GA and ILS-HED improve significantly on their baselines (p < 0.01, paired t-test, as reported in Chapter 10).
-- For thresholding, ILS reproduces Baseline GA quality at lower cost (no significant difference, p > 0.05). DE-GA does worse than Baseline GA on every dataset (p < 0.001), so Baseline GA is the best thresholding result.
-
-## Points to check against the thesis
-
-Some details are reimplemented from the thesis text and need a check before numbers from this code go into a chapter.
-
-- Thresholding budget: the code caps every configured GA run at 2,500 Otsu evaluations (k = 2) or 10,000 (k = 10) and lets each HLA or DoE opponent try 25 configurations. Change `otsu_evaluations` and `budget` in `configs/thresholding.yaml` if Chapter 7 counts the budget differently.
-- Region growing: the growth rule and the GLCM features follow the four-part rule described in Chapter 5. Compare them with the MRG adaptation section of Chapter 6. `region_grouped_fitness` should match the LLM fitness equation.
-- HED: `pretrained: true` only loads ImageNet VGG16 weights. Point `baseline.weights` at a BSDS-trained HED state dict to get the real baseline.
 
 ## Author
 
-Mzoxolo Mbini, University of Pretoria · ORCID [0009-0009-2181-5296](https://orcid.org/0009-0009-2181-5296) · u16350244@tuks.co.za
+Mzoxolo Mbini, University of Pretoria. ORCID [0009-0009-2181-5296](https://orcid.org/0009-0009-2181-5296), u16350244@tuks.co.za

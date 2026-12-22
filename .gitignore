@@ -33,6 +33,10 @@ htmlcov/
 .coverage
 coverage.xml
 
+# HED weights
+data/weights/*
+!data/weights/.gitkeep
+
 # Log files
 *.log
 

@@ -1,2 +1,2 @@
-"""High-level algorithms that drive the automated design."""
-from .optimisers import HLA_METHODS, de, ils, meta_ga, pso, sa  # noqa: F401
+"""Meta-optimisers (HLAs): ILS, GA and PSO over discrete design spaces; the LLM search is in ``llm``."""
+from .search import DesignSpace, Gene, SearchResult, ga, ils, pso  # noqa: F401

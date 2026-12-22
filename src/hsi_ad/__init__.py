@@ -1,9 +1,7 @@
-"""hsi_ad — automated design of classical hyperspectral image segmentation algorithms.
+"""hsi_ad: automated design of classical hyperspectral image segmentation.
 
-Scope (thesis Ch. 1): a high-level algorithm (HLA) searches a space of primitives / parameters to
-build or configure a segmentation algorithm for each of four classical paradigms (multilevel
-thresholding, region growing, watershed, edge detection). Each is compared with the literature
-baseline tuned by Grid Search / Design of Experiments (the low-level algorithm, LLA) on five
-benchmark scenes, scored by OA, AA, mIoU, per-class F1 and macro F1.
+A meta-optimiser (high-level algorithm, HLA) designs a segmentation method or its base optimiser
+(low-level algorithm, LLA). Four paradigms: multilevel thresholding (Ch. 7), the watershed
+transform (Ch. 8), edge detection (Ch. 9) and region growing (Ch. 10).
 """
-__version__ = "0.2.0"
+__version__ = "1.0.0"

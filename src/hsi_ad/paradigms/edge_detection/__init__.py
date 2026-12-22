@@ -1,113 +1,99 @@
-"""Strand 4 – Holistically-Nested Edge Detection hybridisation (thesis Ch. 10).
+"""Edge-based segmentation (Ch. 3 and 9): fixed HED side outputs fused with classical detectors.
 
-Baseline: the HED edge map of the PCA-3 false-colour image, turned into regions by a watershed
-on the edge map and labelled by the shared classifier. Automated design (ILS-HED): an iterated-
-local-search hyper-heuristic decides which classical detectors (Canny / Sobel / Laplacian / Gabor,
-each with its own parameter variants) are added to the frozen HED map. The selected maps are
-combined by a learned 1x1 fusion (per-pixel logistic layer trained with weighted BCE on boundaries
-of the inner-training labels for ``fusion_epochs`` epochs).
-
-Search space (built from the strand config):
-  use_<family> in {0, 1}   and   <family>_variant in {0 .. n_variants-1}
-The baseline is the configuration with every ``use_`` flag at 0.
+The ground truth labels fields, not edges, so the fusion is learned from pairs of labelled pixels:
+a pair at most 15 pixels apart is labelled 1 if its pixels belong to different classes, and is
+described by the largest value of every edge map along the line between them.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy import ndimage as ndi
+from numba import njit
+from scipy.spatial import cKDTree
+from skimage.measure import label
+from skimage.morphology import local_minima
 from skimage.segmentation import watershed
+from sklearn.linear_model import LogisticRegression
 
-from ...core.pipeline import SegmentationPipeline, register
-from ...core.search_space import Config, Factor, SearchSpace
-from ...utils import pca_image, to_unit8
-from .classical import detect, variants
+from ...regions import relabel
 
-
-def boundary_targets(train_labels: np.ndarray):
-    """Edge targets from training labels: 1 where a labelled 4-neighbour has another class."""
-    y = train_labels
-    edge = np.zeros(y.shape, bool)
-    known = y > 0
-    for dy, dx in ((0, 1), (1, 0)):
-        a, b = y[: y.shape[0] - dy, : y.shape[1] - dx], y[dy:, dx:]
-        diff = (a > 0) & (b > 0) & (a != b)
-        edge[: y.shape[0] - dy, : y.shape[1] - dx] |= diff
-        edge[dy:, dx:] |= diff
-    return edge.astype(np.float32), known
+EPS = 1e-7
 
 
-def fuse(maps: np.ndarray, target: np.ndarray, mask: np.ndarray, epochs: int = 5, lr: float = 0.5) -> np.ndarray:
-    """Learned 1x1 fusion: logistic layer over the C stacked maps, weighted BCE (class-balanced)."""
-    X = maps.reshape(-1, maps.shape[-1])
-    m = mask.ravel()
-    Xt, yt = X[m], target.ravel()[m]
-    w = np.zeros(X.shape[1])
-    b = 0.0
-    beta = np.clip(yt.mean(), 1e-3, 1 - 1e-3) if yt.size else 0.5
-    sw = np.where(yt > 0, 1 / beta, 1 / (1 - beta))
-    for _ in range(max(1, epochs) * 20):
-        p = 1 / (1 + np.exp(-(Xt @ w + b)))
-        g = sw * (p - yt)
-        w -= lr * Xt.T @ g / max(len(yt), 1)
-        b -= lr * g.mean() if len(yt) else 0
-    return (1 / (1 + np.exp(-(X @ w + b)))).reshape(maps.shape[:2])
+@njit(cache=True)
+def _line_max(maps, a, b):
+    out = np.empty((len(a), maps.shape[2]))
+    for i in range(len(a)):
+        dy, dx = b[i, 0] - a[i, 0], b[i, 1] - a[i, 1]
+        n = max(abs(dy), abs(dx))
+        for k in range(maps.shape[2]):
+            best = -1.0
+            for t in range(n + 1):
+                f = t / n if n else 0.0
+                y, x = int(np.floor(a[i, 0] + f * dy + 0.5)), int(np.floor(a[i, 1] + f * dx + 0.5))
+                best = max(best, maps[y, x, k])
+            out[i, k] = best
+    return out
 
 
-def edges_to_regions(edge: np.ndarray, level: float = 0.3) -> np.ndarray:
-    e = ndi.gaussian_filter(edge, 1.0)
-    markers, n = ndi.label(e < level * e.max() if e.max() > 0 else np.ones_like(e, bool))
-    return watershed(e, markers) if n else np.ones(edge.shape, np.int64)
+def pairs(gt: np.ndarray, pixels: np.ndarray, distance: float = 15,
+          involve: Optional[np.ndarray] = None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Pairs of ``pixels`` at most ``distance`` apart: end points a and b, and y = 1 for different
+    classes. With ``involve``, only pairs with at least one end in that mask."""
+    yx = np.argwhere(pixels)
+    ij = cKDTree(yx).query_pairs(distance, output_type="ndarray")
+    a, b = yx[ij[:, 0]], yx[ij[:, 1]]
+    if involve is not None:
+        keep = involve[a[:, 0], a[:, 1]] | involve[b[:, 0], b[:, 1]]
+        a, b = a[keep], b[keep]
+    return a, b, (gt[a[:, 0], a[:, 1]] != gt[b[:, 0], b[:, 1]]).astype(int)
 
 
-@register("edge_detection")
-class EdgeDetectionPipeline(SegmentationPipeline):
-    def __init__(self, cfg: Dict[str, Any]):
-        self.cfg = cfg
-        self.variants = variants(cfg["search_space"])
-        factors = []
-        for fam, vs in self.variants.items():
-            factors.append(Factor(f"use_{fam}", "cat", levels=[0, 1], default=0))
-            factors.append(Factor(f"{fam}_variant", "cat", levels=list(range(len(vs))), default=0))
-        self.space = SearchSpace(factors)
-        self.epochs = int(cfg.get("hla", {}).get("ils", {}).get("fusion_epochs", 5))
-        self._hed_cache: Dict[int, np.ndarray] = {}
+def describe(maps: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Largest value of every map on the straight line from a to b, end points included."""
+    return _line_max(np.ascontiguousarray(maps, np.float64), a.astype(np.int64), b.astype(np.int64))
 
-    def default_config(self) -> Config:
-        return self.space.default()
 
-    def evaluation_cost(self, config: Config) -> int:
-        return self.epochs                         # budget counted in fusion epochs (50 x 5 = 250)
+def fit_fusion(x: np.ndarray, y: np.ndarray, C: float = 1.0) -> LogisticRegression:
+    """Class-balanced logistic regression with an L2 penalty."""
+    return LogisticRegression(C=C, class_weight="balanced", max_iter=1000).fit(x, y)
 
-    def hed_map(self, rgb: np.ndarray, cube: np.ndarray) -> Optional[np.ndarray]:
-        b = self.cfg["baseline"]
-        if b.get("backbone", "vgg16") == "none":
-            return None
-        key = (id(cube), cube.shape)                 # the frozen backbone runs once per scene
-        if key not in self._hed_cache:
-            from .hed import hed_edge_map
-            self._hed_cache = {key: hed_edge_map(rgb, pretrained=b.get("pretrained", True),
-                                                 weights=b.get("weights"))}
-        return self._hed_cache[key]
 
-    def segment(self, cube, config, rng=None, train_labels=None):
-        rgb = pca_image(cube, 3)
-        rgb = (rgb - rgb.min((0, 1))) / (np.ptp(rgb, axis=(0, 1)) + 1e-12)
-        gray = to_unit8(rgb.mean(axis=2))
-        maps = []
-        hed = self.hed_map(rgb, cube)
-        if hed is not None:
-            maps.append(hed)
-        for fam, vs in self.variants.items():
-            if int(config.get(f"use_{fam}", 0)):
-                maps.append(detect(fam, vs[int(config[f"{fam}_variant"]) % len(vs)], gray))
-        if not maps:                                  # classical-only run with nothing selected
-            maps.append(detect("sobel", (3,), gray))
-        stack = np.stack(maps, -1)
-        if stack.shape[-1] == 1 or train_labels is None:
-            edge = stack.mean(-1)
-        else:
-            target, known = boundary_targets(train_labels)
-            edge = fuse(stack, target, known, self.epochs)
-        return edges_to_regions(edge)
+def edge_loss(p: np.ndarray, y: np.ndarray) -> float:
+    """Weighted binary cross-entropy on pairs, minimised."""
+    p, beta = np.clip(p, EPS, 1 - EPS), y.mean()
+    return float(-np.mean(y * np.log(p) / (beta + EPS) + (1 - y) * np.log(1 - p) / (1 - beta + EPS)))
+
+
+def fused_map(maps: np.ndarray, model: LogisticRegression) -> np.ndarray:
+    return 1 / (1 + np.exp(-(maps @ model.coef_[0] + model.intercept_[0])))
+
+
+def catchment_basins(fused: np.ndarray) -> np.ndarray:
+    """Regions: the 8-bit fused map flooded from its regional minima, 8-connectivity."""
+    e = np.round(fused * 255).astype(np.uint8)
+    marks = label(local_minima(e, connectivity=2), connectivity=2)
+    if marks.max() == 0:                              # a constant map is one region
+        return np.zeros(e.shape, np.int64)
+    return relabel(watershed(e, marks, connectivity=2))
+
+
+class EdgeMaps:
+    """The five HED side outputs and all classical maps of a scene, stacked once.
+
+    ``columns(design)`` gives the maps of a design (x0, x1, x2, x3): the side outputs are always
+    present, and gene value 0 leaves a detector out.
+    """
+
+    def __init__(self, side_outputs: Sequence[np.ndarray], pc1_u8: np.ndarray, settings: Dict[str, List[Any]]):
+        from .classical import detect
+        maps, self.n_side, self.index = list(side_outputs), len(side_outputs), []
+        for family, options in settings.items():
+            start = len(maps)
+            maps += [detect(family, o, pc1_u8) for o in options]
+            self.index.append(start)
+        self.stack = np.stack(maps, axis=-1).astype(np.float64)
+
+    def columns(self, design: Sequence[int]) -> List[int]:
+        return list(range(self.n_side)) + [s + v - 1 for s, v in zip(self.index, design) if v > 0]
