@@ -1,13 +1,15 @@
-"""LLM back-ends for the automated design search. Every prompt and reply is logged to disk.
+"""LLM back-ends. Every prompt and reply is stored as prompt_<n>.md and reply_<n>.md.
 
-* ``manual``    – writes prompt_<n>.md and waits for you to save reply_<n>.md (the mode used in the thesis run)
-* ``anthropic`` – Anthropic Messages API (needs ANTHROPIC_API_KEY)
-* ``openai``    – OpenAI Chat Completions API (needs OPENAI_API_KEY)
-* ``ollama``    – a locally hosted model through Ollama's HTTP API
+A prompt whose reply is already stored is not sent again, so an interrupted search can continue.
+
+* ``manual``    waits for reply_<n>.md, written by a new LLM session that is given only the prompt
+                (the mode used in the thesis)
+* ``anthropic`` Anthropic Messages API (ANTHROPIC_API_KEY)
+* ``openai``    OpenAI Chat Completions API (OPENAI_API_KEY)
+* ``ollama``    a local model through Ollama (OLLAMA_URL)
 """
 from __future__ import annotations
 
-import json
 import os
 import time
 from pathlib import Path
@@ -15,72 +17,58 @@ from typing import Optional
 
 
 class LLMClient:
-    def __init__(self, log_dir: str | Path, model: Optional[str] = None):
-        self.log_dir = Path(log_dir)
+    def __init__(self, log_dir, model: Optional[str] = None):
+        self.log_dir, self.model, self.n = Path(log_dir), model, 0
         self.log_dir.mkdir(parents=True, exist_ok=True)
-        self.model = model
-        self.n = len(list(self.log_dir.glob("prompt_*.md")))
 
-    def _ask(self, prompt: str) -> str:
+    def _ask(self, prompt: str, reply_path: Path) -> str:
         raise NotImplementedError
 
     def complete(self, prompt: str) -> str:
         self.n += 1
-        (self.log_dir / f"prompt_{self.n:03d}.md").write_text(prompt, encoding="utf-8")
-        reply = self._ask(prompt)
-        (self.log_dir / f"reply_{self.n:03d}.md").write_text(reply, encoding="utf-8")
-        with open(self.log_dir / "log.jsonl", "a", encoding="utf-8") as f:
-            f.write(json.dumps({"n": self.n, "model": self.model, "client": type(self).__name__,
-                                "time": time.time(), "prompt_chars": len(prompt), "reply_chars": len(reply)}) + "\n")
+        p, r = (self.log_dir / f"{kind}_{self.n:03d}.md" for kind in ("prompt", "reply"))
+        if p.exists() and r.exists():
+            if p.read_text(encoding="utf-8") != prompt:
+                raise RuntimeError(f"{p} holds a different prompt: use a new log directory")
+            return r.read_text(encoding="utf-8")
+        p.write_text(prompt, encoding="utf-8")
+        reply = self._ask(prompt, r)
+        r.write_text(reply, encoding="utf-8")
         return reply
 
 
 class ManualClient(LLMClient):
-    """Prompts are answered outside the framework. Blocks until reply_<n>.md appears."""
+    poll_seconds = 5.0
 
-    def __init__(self, log_dir, model=None, poll_s: float = 5.0, timeout_s: Optional[float] = None):
-        super().__init__(log_dir, model)
-        self.poll_s, self.timeout_s = poll_s, timeout_s
-
-    def complete(self, prompt: str) -> str:
-        self.n += 1
-        p = self.log_dir / f"prompt_{self.n:03d}.md"
-        r = self.log_dir / f"reply_{self.n:03d}.md"
-        if not r.exists():
-            p.write_text(prompt, encoding="utf-8")
-            print(f"[manual LLM] answer {p} by saving {r}")
-        t0 = time.time()
-        while not r.exists():
-            if self.timeout_s and time.time() - t0 > self.timeout_s:
-                raise TimeoutError(f"no reply at {r}")
-            time.sleep(self.poll_s)
-        return r.read_text(encoding="utf-8")
+    def _ask(self, prompt: str, reply_path: Path) -> str:
+        print(f"waiting for {reply_path}: give prompt_{self.n:03d}.md to a new LLM session", flush=True)
+        while not reply_path.exists():
+            time.sleep(self.poll_seconds)
+        return reply_path.read_text(encoding="utf-8")
 
 
 class AnthropicClient(LLMClient):
-    def _ask(self, prompt: str) -> str:
+    def _ask(self, prompt: str, reply_path: Path) -> str:
         import anthropic
-        msg = anthropic.Anthropic().messages.create(model=self.model or "claude-opus-5-5", max_tokens=8000,
+        msg = anthropic.Anthropic().messages.create(model=self.model, max_tokens=16000,
                                                     messages=[{"role": "user", "content": prompt}])
-        return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+        return "".join(b.text for b in msg.content if b.type == "text")
 
 
 class OpenAIClient(LLMClient):
-    def _ask(self, prompt: str) -> str:
+    def _ask(self, prompt: str, reply_path: Path) -> str:
         from openai import OpenAI
         r = OpenAI().chat.completions.create(model=self.model, messages=[{"role": "user", "content": prompt}])
         return r.choices[0].message.content
 
 
 class OllamaClient(LLMClient):
-    def _ask(self, prompt: str) -> str:
+    def _ask(self, prompt: str, reply_path: Path) -> str:
         import requests
         url = os.environ.get("OLLAMA_URL", "http://localhost:11434") + "/api/generate"
-        r = requests.post(url, json={"model": self.model, "prompt": prompt, "stream": False}, timeout=600)
+        r = requests.post(url, json={"model": self.model, "prompt": prompt, "stream": False}, timeout=1800)
         r.raise_for_status()
         return r.json()["response"]
 
 
-def make_client(kind: str, log_dir, model=None) -> LLMClient:
-    return {"manual": ManualClient, "anthropic": AnthropicClient, "openai": OpenAIClient,
-            "ollama": OllamaClient}[kind](log_dir, model)
+CLIENTS = {"manual": ManualClient, "anthropic": AnthropicClient, "openai": OpenAIClient, "ollama": OllamaClient}

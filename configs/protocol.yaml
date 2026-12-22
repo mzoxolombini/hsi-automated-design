@@ -1,30 +1,26 @@
-# Evaluation protocol shared by all four strands (thesis Ch. 5).
+# Protocol shared by the four paradigms (thesis Ch. 6).
 
-split:
-  train_fraction: 0.70          # uniform 70/30 stratified split over labelled pixels
-  inner_train_fraction: 0.75    # 70% train split is cut again 75/25 into inner-train / validation
+master_seed: null                 # null: drawn from the clock and recorded; set it to repeat an experiment
+
+preprocessing:
+  variance: 0.99                  # feature PCs: 25 / 4 / 3 / 4 on the four scenes
+
+splits:                           # one set of 30 splits per scene, shared by all paradigms
+  test_runs: 30
+  train_fraction: 0.10            # of every class
+  minimum_per_class: 10
+
+design_split:                     # edge detection and region growing only; removed from their test sets
+  seed: 42
   inner_seed: 7
-  split_seeds: [0, 1, 2, 3, 4]  # five independent 70/30 splits (multi-split variance protocol)
-  run_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]  # ten algorithm runs inside each split -> 5 x 10 grid
+  inner_fraction: 0.75
 
-spatial_check:                  # spatially disjoint block split
-  block_size: 8
-  draws: 5
-  train_fraction: 0.70
-
-bridging:                       # community-standard split, watershed strand only (Indian Pines, Salinas)
-  per_class: 200
-  datasets: [indian_pines, salinas_valley]
-
-metrics: [oa, aa, miou, per_class_f1, mf1, purity]   # scope item 4; latency/energy are out of scope
+svm:                              # pixel classifier of thresholding, watershed and edge detection
+  kernel: rbf
+  C_exponents: [-5, 15, 1]        # 2^-5 ... 2^15  (first, last, step)
+  gamma_exponents: [-15, 5, 2]    # 2^-15 ... 2^5
+  folds: 5                        # on the training pixels of the first split, once per scene
+  halving: [pavia_university, salinas_valley]
 
 stats:
-  replicate_unit: split         # n = 5 split-level means per scene
   alpha: 0.05
-  t_test: one_sided_paired      # df = 4, critical t = 2.132 at 95%
-  nonparametric: wilcoxon
-  correction: holm              # 4 strands x 5 scenes = 20 p-values per metric
-  effect_size: cohens_d
-
-doe:                            # LLA opponents, same fitness and matched budget as each HLA
-  methods: [ofat, grid, taguchi, smac]

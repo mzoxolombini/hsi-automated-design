@@ -1,4 +1,4 @@
-"""Loading the five benchmark scenes (scope item 3) and a synthetic scene for tests and demos."""
+"""Loading the four benchmark scenes and a synthetic scene for the tests."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -8,9 +8,9 @@ from typing import Any, Dict, Optional
 import numpy as np
 import scipy.io as sio
 
-from ..utils import load_yaml, CONFIG_DIR
+from ..utils import load_config
 
-DATASETS = ["indian_pines", "pavia_university", "salinas_valley", "houston", "botswana"]
+DATASETS = ["indian_pines", "pavia_university", "salinas_valley", "botswana"]
 
 
 @dataclass
@@ -35,10 +35,10 @@ def _read(path: Path, key: Optional[str]) -> np.ndarray:
     return max(arrays, key=lambda a: a.size)
 
 
-def load_scene(name: str, data_dir: str | Path = "data/raw", config_path: Optional[str | Path] = None) -> Scene:
+def load_scene(name: str, data_dir: str | Path = "data/raw") -> Scene:
     if name == "synthetic":
         return synthetic_scene()
-    cfg = load_yaml(config_path or CONFIG_DIR / "datasets.yaml")
+    cfg = load_config("datasets")
     if name not in cfg:
         raise KeyError(f"unknown dataset {name!r}; known: {sorted(cfg)}")
     c = cfg[name]
@@ -49,9 +49,12 @@ def load_scene(name: str, data_dir: str | Path = "data/raw", config_path: Option
     cube = _read(cube_path, c.get("cube_key"))
     gt_path = data_dir / c.get("gt_file", c["file"])
     gt = _read(gt_path, c.get("gt_key"))
-    if cube.shape[:2] != gt.shape:
-        raise ValueError(f"{name}: cube {cube.shape} and ground truth {gt.shape} disagree")
-    return Scene(name, cube.astype(np.float32), gt.astype(np.int64), meta=c)
+    if list(cube.shape) != list(c["shape"]) or cube.shape[:2] != gt.shape:
+        raise ValueError(f"{name}: cube {cube.shape}, ground truth {gt.shape}, expected {c['shape']}")
+    if int((gt > 0).sum()) != c["labelled"] or int(gt.max()) != c["classes"]:
+        raise ValueError(f"{name}: {(gt > 0).sum()} labelled pixels in {gt.max()} classes, "
+                         f"expected {c['labelled']} in {c['classes']}")
+    return Scene(name, cube.astype(np.float64), gt.astype(np.int64), meta=c)
 
 
 def synthetic_scene(h: int = 40, w: int = 40, bands: int = 30, n_classes: int = 4, noise: float = 0.05,

@@ -1,67 +1,32 @@
-"""Scope item 4: OA, AA, mIoU, per-class F1, macro F1, plus region purity (Ch. 5).
-
-All measures come from one confusion matrix over the evaluated pixels. Classes are 1..C;
-label 0 (unlabelled) never appears in the evaluated pixels. Latency and energy are out of scope.
-"""
+"""Performance measures (Ch. 6): OA, AA, kappa, mF1, region purity, MSE and PSNR."""
 from __future__ import annotations
 
-from typing import Dict, Optional
+from typing import Dict
 
 import numpy as np
 
 
-def confusion(y_true: np.ndarray, y_pred: np.ndarray, n_classes: int) -> np.ndarray:
-    M = np.zeros((n_classes, n_classes), dtype=np.int64)
-    ok = (y_true >= 1) & (y_true <= n_classes) & (y_pred >= 1) & (y_pred <= n_classes)
-    np.add.at(M, (y_true[ok] - 1, y_pred[ok] - 1), 1)
-    return M
+def accuracy(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
+    """OA and AA in %, kappa and mF1 in [0, 1], over the classes present in ``y_true``."""
+    y_true, y_pred = np.asarray(y_true).ravel(), np.asarray(y_pred).ravel()
+    k = int(max(y_true.max(), y_pred.max())) + 1
+    m = np.bincount(y_true * k + y_pred, minlength=k * k).reshape(k, k).astype(float)
+    n, hit, true, pred = m.sum(), np.diag(m), m.sum(axis=1), m.sum(axis=0)
+    present = true > 0
+    oa, chance = hit.sum() / n, (true * pred).sum() / n ** 2
+    f1 = 2 * hit[present] / (true[present] + pred[present])
+    return {"oa": 100 * oa, "aa": 100 * float((hit[present] / true[present]).mean()),
+            "kappa": float((oa - chance) / (1 - chance)) if chance < 1 else 1.0, "mf1": float(f1.mean())}
 
 
-def region_purity(y_true: np.ndarray, regions: np.ndarray) -> float:
-    """(1/N) sum_k max_c |R_k ∩ G_c|: the best OA reachable with one label per region.
-
-    Pixels in region 0 are treated as singleton regions (always pure)."""
-    y_true = np.asarray(y_true).ravel()
-    regions = np.asarray(regions).ravel()
-    n = len(y_true)
-    if n == 0:
-        return float("nan")
-    singles = int((regions == 0).sum())
-    r, t = regions[regions > 0], y_true[regions > 0]
-    if r.size == 0:
-        return 1.0
-    _, r_idx = np.unique(r, return_inverse=True)
-    counts = np.zeros((r_idx.max() + 1, int(t.max()) + 1), dtype=np.int64)
-    np.add.at(counts, (r_idx, t), 1)
-    return float((counts.max(axis=1).sum() + singles) / n)
+def purity(gt: np.ndarray, regions: np.ndarray) -> float:
+    """OA reached if every region received its best single label (an upper bound on OA)."""
+    lab = gt > 0
+    r = np.unique(regions[lab], return_inverse=True)[1]
+    k = int(gt.max()) + 1
+    return float(np.bincount(r * k + gt[lab], minlength=(r.max() + 1) * k).reshape(-1, k).max(axis=1).sum() / lab.sum())
 
 
-def segmentation_metrics(y_true: np.ndarray, y_pred: np.ndarray, n_classes: int,
-                         regions: Optional[np.ndarray] = None) -> Dict[str, object]:
-    M = confusion(np.asarray(y_true), np.asarray(y_pred), n_classes)
-    N = M.sum()
-    tp = np.diag(M).astype(float)
-    support = M.sum(axis=1).astype(float)
-    predicted = M.sum(axis=0).astype(float)
-    present = support > 0
-    with np.errstate(divide="ignore", invalid="ignore"):
-        recall = np.where(support > 0, tp / support, np.nan)
-        precision = np.where(predicted > 0, tp / predicted, 0.0)
-        f1 = np.where(precision + np.nan_to_num(recall) > 0,
-                      2 * precision * np.nan_to_num(recall) / (precision + np.nan_to_num(recall)), 0.0)
-        union = support + predicted - tp
-        iou = np.where(union > 0, tp / union, np.nan)
-    oa = float(tp.sum() / N) if N else float("nan")
-    pe = float((support * predicted).sum() / N ** 2) if N else float("nan")
-    out = {
-        "oa": oa,
-        "aa": float(np.nanmean(recall[present])) if present.any() else float("nan"),
-        "kappa": float((oa - pe) / (1 - pe)) if N and pe < 1 else float("nan"),
-        "miou": float(np.nanmean(iou[present])) if present.any() else float("nan"),
-        "per_class_f1": f1.tolist(),
-        "mf1": float(f1[present].mean()) if present.any() else float("nan"),
-        "n_eval": int(N),
-    }
-    if regions is not None:
-        out["purity"] = region_purity(y_true, regions)
-    return out
+def mse_psnr(image: np.ndarray, reconstruction: np.ndarray) -> Dict[str, float]:
+    mse = float(np.mean((image.astype(float) - reconstruction) ** 2))
+    return {"mse": mse, "psnr": float(10 * np.log10(255.0 ** 2 / mse)) if mse > 0 else float("inf")}

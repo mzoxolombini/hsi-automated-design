@@ -1,52 +1,44 @@
-"""Parameterised classical edge detectors: the primitive pool of the HED hyper-heuristic."""
+"""Classical edge detectors on the 8-bit PC1 image, with OpenCV."""
 from __future__ import annotations
 
 from itertools import product
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 import cv2
 import numpy as np
 
 
-def variants(spec: Dict[str, Dict[str, list]]) -> Dict[str, List[Tuple]]:
-    """All parameter variants of each detector family, from the strand config."""
-    out = {}
-    if "canny" in spec:
-        out["canny"] = [(tuple(t), a) for t, a in product(spec["canny"]["thresholds"], spec["canny"]["apertures"])]
-    if "sobel" in spec:
-        out["sobel"] = [(k,) for k in spec["sobel"]["ksize"]]
-    if "laplacian" in spec:
-        out["laplacian"] = [(k,) for k in spec["laplacian"]["ksize"]]
-    if "gabor" in spec:
-        g = spec["gabor"]
-        out["gabor"] = list(product(g["orientations"], g["wavelengths"], g["bandwidths"]))
-    return out
+def settings_from_config(spec: Dict[str, Any]) -> Dict[str, List[Any]]:
+    """Ordered settings of each detector; gene value j > 0 selects the j-th (0: absent)."""
+    c, g = spec["canny"], spec["gabor"]
+    return {"canny": [(t[0], t[1], a) for t, a in product(c["thresholds"], c["apertures"])],
+            "sobel": list(spec["sobel"]["kernels"]),
+            "laplacian": list(spec["laplacian"]["kernels"]),
+            "gabor": list(product(g["orientations"], g["wavelengths"], g["bandwidths"]))}
 
 
-def _norm(x: np.ndarray) -> np.ndarray:
-    x = np.abs(x).astype(np.float32)
-    m = x.max()
-    return x / m if m > 0 else x
+def _scale(x: np.ndarray) -> np.ndarray:
+    top = np.percentile(x, 99.5)
+    return np.clip(x / (top if top > 0 else 1.0), 0, 1)
 
 
-def detect(family: str, params: Tuple, gray: np.ndarray) -> np.ndarray:
-    """Edge-strength map in [0, 1] for an 8-bit grey image."""
+def detect(family: str, setting: Any, image: np.ndarray) -> np.ndarray:
+    """Edge map in [0, 1]."""
     if family == "canny":
-        (lo, hi), ap = params
-        return cv2.Canny(gray, lo, hi, apertureSize=ap).astype(np.float32) / 255.0
+        lo, hi, aperture = setting
+        return cv2.Canny(image, lo, hi, apertureSize=aperture, L2gradient=True) / 255.0
+    x = image.astype(np.float64)
     if family == "sobel":
-        (k,) = params
-        gx = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=k)
-        gy = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=k)
-        return _norm(np.hypot(gx, gy))
+        return _scale(np.hypot(cv2.Sobel(x, cv2.CV_64F, 1, 0, ksize=setting), cv2.Sobel(x, cv2.CV_64F, 0, 1, ksize=setting)))
     if family == "laplacian":
-        (k,) = params
-        return _norm(cv2.Laplacian(gray, cv2.CV_64F, ksize=k))
+        return _scale(np.abs(cv2.Laplacian(x, cv2.CV_64F, ksize=setting)))
     if family == "gabor":
-        n_or, lam, bw = params
-        sigma = lam / np.pi * np.sqrt(np.log(2) / 2) * (2 ** bw + 1) / (2 ** bw - 1)
-        resp = [cv2.filter2D(gray.astype(np.float32), cv2.CV_32F,
-                             cv2.getGaborKernel((21, 21), sigma, np.pi * i / n_or, lam, 0.5, 0, ktype=cv2.CV_32F))
-                for i in range(n_or)]
-        return _norm(np.max(np.abs(resp), axis=0))
-    raise ValueError(f"unknown detector family {family!r}")
+        n, lam, b = setting
+        sigma = lam / np.pi * np.sqrt(np.log(2) / 2) * (2 ** b + 1) / (2 ** b - 1)
+        energy = 0.0
+        for k in range(n):
+            even, odd = (cv2.filter2D(x, cv2.CV_64F, cv2.getGaborKernel((31, 31), sigma, k * np.pi / n, lam, 0.5, psi))
+                         for psi in (0.0, np.pi / 2))
+            energy = np.maximum(energy, np.hypot(even, odd))
+        return _scale(energy)
+    raise ValueError(f"unknown detector {family!r}")

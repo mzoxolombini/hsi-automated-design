@@ -1,117 +1,112 @@
+"""HED side outputs (Xie and Tu, 2015) in PyTorch. The weights are never changed.
+
+VGG-16 convolutions with one pixel of zero padding, 2 x 2 max pooling, a 1 x 1 convolution per
+block, and bilinear upsampling to the input size. Two pipelines are provided, because the weights,
+the input scaling and the pooling have to agree (see docs/hed_pipelines.md):
+
+* ``caffe``     BGR minus the mean in grey levels, pooling rounds up; the input that HED weights
+                trained with the authors' recipe expect (hed-tensor 2.0.0). Reproduces Ch. 9.
+* ``imagenet``  RGB scaled to [0, 1] and standardised with the ImageNet mean and SD, pooling rounds
+                down; for checkpoints trained that way. It does not reproduce Ch. 9.
+
+Loading is strict: a file without all 13 backbone and 5 side convolutions raises an error, so a
+run can never use randomly initialised layers without saying so.
+"""
 from __future__ import annotations
 
-"""HED network (Xie & Tu, 2015) on a VGG16 backbone. Needs torch / torchvision (pip install hsi-ad[hed])."""
+from pathlib import Path
+from typing import Dict, List
+
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torchvision import models
 
-class HolisticallyNestedEdgeDetection(nn.Module):
-    """
-    Holistically-Nested Edge Detection (HED) Network
-    Based on Xie & Tu (2015)
-    """
-    
-    def __init__(self, pretrained=True):
-        super(HolisticallyNestedEdgeDetection, self).__init__()
-        
-        # Load VGG16 as backbone
-        if pretrained:
-            try:
-                vgg16 = models.vgg16(weights=models.VGG16_Weights.DEFAULT)
-            except AttributeError:
-                # Fallback for torch < 1.13
-                vgg16 = models.vgg16(pretrained=True)  # noqa: TOR101
-        else:
-            try:
-                vgg16 = models.vgg16(weights=None)
-            except TypeError:
-                vgg16 = models.vgg16(pretrained=False)  # noqa: TOR101
-        
-        # Extract feature layers
-        self.conv1_1 = vgg16.features[0:2]   # Conv + ReLU
-        self.conv1_2 = vgg16.features[2:5]   # Conv + ReLU + MaxPool
-        self.conv2_1 = vgg16.features[5:7]
-        self.conv2_2 = vgg16.features[7:10]
-        self.conv3_1 = vgg16.features[10:12]
-        self.conv3_2 = vgg16.features[12:14]
-        self.conv3_3 = vgg16.features[14:17]
-        self.conv4_1 = vgg16.features[17:19]
-        self.conv4_2 = vgg16.features[19:21]
-        self.conv4_3 = vgg16.features[21:24]
-        self.conv5_1 = vgg16.features[24:26]
-        self.conv5_2 = vgg16.features[26:28]
-        self.conv5_3 = vgg16.features[28:31]
-        
-        # Side output layers
-        self.side1 = nn.Conv2d(64, 1, kernel_size=1)
-        self.side2 = nn.Conv2d(128, 1, kernel_size=1)
-        self.side3 = nn.Conv2d(256, 1, kernel_size=1)
-        self.side4 = nn.Conv2d(512, 1, kernel_size=1)
-        self.side5 = nn.Conv2d(512, 1, kernel_size=1)
-        
-        # Fusion layer
-        self.fuse = nn.Conv2d(5, 1, kernel_size=1)
-        
-        self._initialize_weights()
-    
-    def _initialize_weights(self):
-        for m in self.modules():
-            if isinstance(m, nn.Conv2d):
-                nn.init.xavier_uniform_(m.weight)
-                if m.bias is not None:
-                    nn.init.constant_(m.bias, 0)
-    
-    def forward(self, x):
-        # Forward pass through VGG layers
-        h = self.conv1_1(x)
-        h = self.conv1_2(h)
-        side1 = self.side1(h)
-        side1 = F.interpolate(side1, size=x.shape[2:], mode='bilinear', align_corners=False)
-        
-        h = self.conv2_1(h)
-        h = self.conv2_2(h)
-        side2 = self.side2(h)
-        side2 = F.interpolate(side2, size=x.shape[2:], mode='bilinear', align_corners=False)
-        
-        h = self.conv3_1(h)
-        h = self.conv3_2(h)
-        h = self.conv3_3(h)
-        side3 = self.side3(h)
-        side3 = F.interpolate(side3, size=x.shape[2:], mode='bilinear', align_corners=False)
-        
-        h = self.conv4_1(h)
-        h = self.conv4_2(h)
-        h = self.conv4_3(h)
-        side4 = self.side4(h)
-        side4 = F.interpolate(side4, size=x.shape[2:], mode='bilinear', align_corners=False)
-        
-        h = self.conv5_1(h)
-        h = self.conv5_2(h)
-        h = self.conv5_3(h)
-        side5 = self.side5(h)
-        side5 = F.interpolate(side5, size=x.shape[2:], mode='bilinear', align_corners=False)
-        
-        # Fusion
-        fuse = torch.cat([side1, side2, side3, side4, side5], dim=1)
-        fuse = self.fuse(fuse)
-        
-        return [side1, side2, side3, side4, side5, fuse]
+BLOCKS = [(1, 3, 64, 2), (2, 64, 128, 2), (3, 128, 256, 3), (4, 256, 512, 3), (5, 512, 512, 3)]
+MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
+BGR_MEAN = (104.00699, 116.66877, 122.67892)
+_SNIKLAUS = ("One", "Two", "Thr", "Fou", "Fiv")
 
 
-def hed_edge_map(rgb, pretrained: bool = True, weights: str | None = None):
-    """Fused HED edge probability for an (H, W, 3) float image in [0, 1].
+class HED(nn.Module):
+    def __init__(self, ceil_mode: bool = False):
+        super().__init__()
+        self.ceil_mode = ceil_mode
+        for b, cin, cout, n in BLOCKS:
+            for i in range(1, n + 1):
+                setattr(self, f"conv{b}_{i}", nn.Conv2d(cin if i == 1 else cout, cout, 3, padding=1))
+            setattr(self, f"side{b}", nn.Conv2d(cout, 1, 1))
 
-    ``pretrained`` loads ImageNet VGG16 weights for the backbone only. For a real HED baseline pass
-    ``weights`` = path to a state dict of a HED model trained on BSDS500; otherwise the side and
-    fusion layers are untrained and the map is not a HED edge map.
-    """
-    import numpy as np
+    def forward(self, x: torch.Tensor) -> List[torch.Tensor]:
+        size, out = x.shape[2:], []
+        for b, _, _, n in BLOCKS:
+            if b > 1:
+                x = F.max_pool2d(x, 2, 2, ceil_mode=self.ceil_mode)
+            for i in range(1, n + 1):
+                x = F.relu(getattr(self, f"conv{b}_{i}")(x))
+            s = getattr(self, f"side{b}")(x)
+            out.append(torch.sigmoid(F.interpolate(s, size=size, mode="bilinear", align_corners=False)))
+        return out
 
-    model = HolisticallyNestedEdgeDetection(pretrained=pretrained and weights is None)
-    if weights:
-        model.load_state_dict(torch.load(weights, map_location="cpu"))
-    model.eval()
-    x = torch.from_numpy(np.ascontiguousarray(rgb, dtype=np.float32)).permute(2, 0, 1).unsqueeze(0)
-    with torch.no_grad():
-        return torch.sigmoid(model(x)[-1]).squeeze().cpu().numpy()
+
+def _aliases(name: str) -> List[str]:
+    """Names the same layer has in the common HED checkpoints."""
+    layer, kind = name.rsplit(".", 1)
+    if layer.startswith("side"):
+        b = int(layer[4:])
+        stems = [f"score_dsn{b}", f"dsn{b}", f"netScore{_SNIKLAUS[b - 1]}", f"moduleScore{_SNIKLAUS[b - 1]}"]
+    else:
+        b, i = map(int, layer[4:].split("_"))
+        pos = 2 * (i - 1) + (b > 1)                   # position in a Sequential: [pool], conv, relu, ...
+        stems = [f"conv{b}.{pos}", f"netVgg{_SNIKLAUS[b - 1]}.{pos}", f"moduleVgg{_SNIKLAUS[b - 1]}.{pos}"]
+    return [name] + [f"{s}.{kind}" for s in stems]
+
+
+def _read_keras(path) -> Dict[str, torch.Tensor]:
+    """Weights of the hed-tensor package (Keras .weights.h5), renamed and transposed."""
+    import h5py
+    out = {}
+    with h5py.File(path, "r") as f:
+        for b, _, _, n in BLOCKS:
+            layers = {f"conv{b}_{i}": f"block{b}/layers/conv2d{'' if i == 1 else f'_{i - 1}'}/vars" for i in range(1, n + 1)}
+            layers[f"side{b}"] = f"dsn{b}/vars"
+            for name, group in layers.items():
+                out[f"{name}.weight"] = torch.from_numpy(f[group]["0"][()].transpose(3, 2, 0, 1).copy())
+                out[f"{name}.bias"] = torch.from_numpy(f[group]["1"][()])
+    return out
+
+
+def load_weights(model: HED, path) -> HED:
+    if not Path(path).exists():
+        raise FileNotFoundError(f"{path} not found. See data/README.md for the HED weights.")
+    if str(path).endswith(".h5"):
+        raw = _read_keras(path)
+    else:
+        raw = torch.load(path, map_location="cpu", weights_only=True)
+    raw = raw.get("state_dict", raw.get("net", raw))
+    raw = {k[7:] if k.startswith("module.") else k: v for k, v in raw.items()}
+    state: Dict[str, torch.Tensor] = {}
+    for name, param in model.state_dict().items():
+        hit = next((raw[a] for a in _aliases(name) if a in raw), None)
+        if hit is None or hit.shape != param.shape:
+            raise ValueError(f"{path}: no weights for {name} {tuple(param.shape)}. Tried {_aliases(name)}")
+        state[name] = hit
+    model.load_state_dict(state, strict=True)
+    return model
+
+
+def preprocess(rgb_u8: np.ndarray, pipeline: str) -> np.ndarray:
+    x = rgb_u8.astype(np.float32)
+    if pipeline == "caffe":
+        return x[..., ::-1] - np.float32(BGR_MEAN)
+    if pipeline == "imagenet":
+        return (x / 255 - np.float32(MEAN)) / np.float32(STD)
+    raise ValueError(f"unknown HED pipeline {pipeline!r}")
+
+
+@torch.no_grad()
+def side_outputs(rgb_u8: np.ndarray, weights, pipeline: str = "caffe") -> List[np.ndarray]:
+    """Five edge maps with values in [0, 1], at the size of the input."""
+    model = load_weights(HED(ceil_mode=pipeline == "caffe"), weights).eval()
+    x = torch.from_numpy(np.ascontiguousarray(preprocess(rgb_u8, pipeline))).permute(2, 0, 1)[None]
+    return [s[0, 0].numpy().astype(np.float64) for s in model(x)]

@@ -1,51 +1,40 @@
-# Strand 2: region growing (thesis Ch. 8).
-# Baseline: transferred MRG-ASVM. HLA: LLM-driven (EoH-style) rewrite of the region-forming and
-# region-description code. Proposed design must keep the four parts of the growth rule.
-paradigm: region_growing
-
+# Region growing (thesis Ch. 10). LLA: MRG-ASVM transferred to hyperspectral data; HLA: an LLM.
 baseline:
-  name: mrg_asvm
-  defaults:
-    intensity_threshold: 0.04     # T_I
-    orientation_threshold: 10     # T_O, degrees
-    grid: 3                       # g x g cells
-    feature_set: glcm_mean
-    kernel: linear
-    C: 1.0
+  design: baseline_mrg            # src/hsi_ad/paradigms/region_growing/designs/
+  goa: { grasshoppers: 10, iterations: 20, alpha: 0.99, train_fraction: 0.70 }   # MRG-ASVM
 
-search_space:                     # Table "Factors and levels for the DoE competitor"
-  intensity_threshold:   { type: float, low: 0.01, high: 0.12, levels: [0.02, 0.03, 0.04, 0.06, 0.10] }
-  orientation_threshold: { type: float, low: 2,    high: 40,   levels: [5, 10, 15, 20, 30] }
-  grid:                  { type: int,   low: 1,    high: 5,    levels: [1, 2, 3, 4, 5] }
-  feature_set:           { type: cat, levels: [glcm, mean, glcm_mean, mean_pcstd, glcm_mean_std] }
-  kernel:                { type: cat, levels: [linear, rbf_0.1, rbf_1, rbf_10, rbf_100] }
-  C:                     { type: float, low: 0.01, high: 10000, log: true, levels: [0.1, 1, 10, 100, 1000] }
+fitness:                          # F = (OA_val + OA_grp + 100 mF1_val) / 3, mean over the four scenes
+  inner_seed: 7
+  inner_fraction: 0.75
+  group_seed: 11
+  group_fraction: 0.25            # of the regions that hold training pixels, held out whole
+  stop_seconds: 600               # per scene
 
-budget: 25                        # 1 seed design + 24 generated
+doe:                              # competitor: parameters only, 25 evaluations per plan
+  plans: [ofat, grid, taguchi, smac]
+  default: { T_I: 0.04, T_O: 10, grid: 3, features: GLCM+M, kernel: linear, C: 1 }
+  levels:
+    T_I: [0.02, 0.03, 0.04, 0.06, 0.10]
+    T_O: [5, 10, 15, 20, 30]
+    grid: [1, 2, 3, 4, 5]
+    features: [GLCM, M, GLCM+M, M+S, GLCM+M+S]
+    kernel: [linear, rbf_0.1, rbf_1, rbf_10, rbf_100]     # RBF with a multiple of 1/d
+    C: [0.1, 1, 10, 100, 1000]
 
-hla:
-  llm:
-    framework: eoh
-    population: 4                 # mu
-    offspring: 4                  # lambda
-    operators: [E1, E2, M1, M2]
-    generations: 8
-    parent_selection: rank_proportional
-    time_limit_s: 300
-    hard_timeout_s: 600
-    region_grouped_holdout: 0.25
-    client: manual                # manual | anthropic | openai | ollama
-    model: claude-opus-5-5
-    log_dir: results/llm_logs
-  growth_rule_constraints:        # a design counts as region growing only if it keeps all four
-    - seeds_by_histogram_frequency
-    - distance_threshold_to_seed
-    - orientation_constraint
-    - growth_within_grid_cells
+llm:
+  searches: 3
+  population: 4                   # mu
+  offspring: 4                    # lambda
+  generations: 6                  # 1 seed + 24 generated designs
+  first_cycle: [E1, E1, M1, M2]
+  cycle: [E1, E2, M1, M2]
+  stated_seconds: 300             # time limit written in the prompt
+  client: manual                  # manual | anthropic | openai | ollama
+  model: claude-opus-5-5
+  seed: 0
 
-doe: [ofat, grid, taguchi, smac]
-grid_search_levels:               # 2 x 2 x 2 x 3 = 24 evaluations
-  intensity_threshold: [0.03, 0.06]
-  grid: [1, 3]
-  C: [1, 100]
-  kernel: [linear, rbf_1, rbf_10]
+test:
+  designs: [llm_mrg]              # reported LLM designs; add the best designs of other searches by file name
+  proposed: llm_mrg
+  block_grid: 16
+  block_draws: 30

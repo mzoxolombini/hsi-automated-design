@@ -1,20 +1,21 @@
-"""Train/test protocols of Ch. 5.
+"""Splits of the labelled pixels (Ch. 6, Experimental Protocol).
 
-* ``stratified_split``  – uniform 70/30 stratified split of labelled pixels (one per master seed)
-* ``inner_split``       – 70% train split cut again 75/25 (seed 7) into inner-train / validation;
-                          all tuning (HLA and DoE) uses only these two masks
-* ``block_split``       – spatially disjoint check: 8x8 blocks assigned whole to training in
-                          random order until 70% of labelled pixels are covered; classes absent
-                          from training are removed from the test set
-* ``per_class_split``   – community-standard bridging split (e.g. 200 labelled pixels per class)
+* ``stratified_split``  10% of every class (at least 10 pixels) for training, the rest for testing
+* ``design_split``      the same rule with seed 42; used only to choose edge and region designs
+* ``inner_split``       75/25 of the design split, stratified, seed 7
+* ``block_split``       a 16 x 16 grid of blocks; whole blocks go to training at random until 10%
+                        of the labelled pixels are covered; classes without a training block are
+                        dropped from the test set
+
+The 30 test splits come from one master seed and are shared by all four paradigms. The pixels of
+the design split are removed from every test set of the edge and region-growing experiments.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterator, Sequence
+from typing import Tuple
 
 import numpy as np
-from sklearn.model_selection import train_test_split
 
 
 @dataclass
@@ -22,74 +23,47 @@ class Split:
     train: np.ndarray       # bool (H, W)
     test: np.ndarray        # bool (H, W)
     seed: int
-    kind: str = "stratified"
-
-    def save(self, path) -> None:
-        np.savez_compressed(path, train=self.train, test=self.test, seed=self.seed, kind=self.kind)
-
-    @classmethod
-    def load(cls, path) -> "Split":
-        z = np.load(path)
-        return cls(z["train"], z["test"], int(z["seed"]), str(z["kind"]))
 
 
-def _masks_from_idx(shape, flat_idx_train, flat_idx_test):
-    tr = np.zeros(int(np.prod(shape)), bool)
-    te = np.zeros_like(tr)
-    tr[flat_idx_train] = True
-    te[flat_idx_test] = True
-    return tr.reshape(shape), te.reshape(shape)
-
-
-def stratified_split(gt: np.ndarray, train_fraction: float = 0.7, seed: int = 0,
-                     within: np.ndarray | None = None) -> Split:
-    pool = (gt > 0) if within is None else (within & (gt > 0))
-    idx = np.flatnonzero(pool)
-    y = gt.ravel()[idx]
-    # classes with a single pixel cannot be stratified; put them in train
-    vals, counts = np.unique(y, return_counts=True)
-    singles = np.isin(y, vals[counts < 2])
-    tr, te = train_test_split(idx[~singles], train_size=train_fraction, stratify=y[~singles], random_state=seed)
-    tr = np.concatenate([tr, idx[singles]])
-    a, b = _masks_from_idx(gt.shape, tr, te)
-    return Split(a, b, seed, "stratified")
-
-
-def inner_split(gt: np.ndarray, split: Split, inner_train_fraction: float = 0.75, seed: int = 7) -> Split:
-    s = stratified_split(gt, inner_train_fraction, seed, within=split.train)
-    return Split(s.train, s.test, seed, "inner")
-
-
-def multi_split(gt: np.ndarray, seeds: Sequence[int] = (0, 1, 2, 3, 4), train_fraction: float = 0.7) -> Iterator[Split]:
-    for s in seeds:
-        yield stratified_split(gt, train_fraction, s)
-
-
-def block_split(gt: np.ndarray, block: int = 8, train_fraction: float = 0.7, seed: int = 0) -> Split:
+def _take(gt: np.ndarray, pool: np.ndarray, count, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
+    out = np.zeros(gt.size, bool)
+    flat = np.where(pool, gt, 0).ravel()
+    for c in np.unique(flat[flat > 0]):
+        idx = np.flatnonzero(flat == c)
+        out[rng.choice(idx, min(count(len(idx)), len(idx)), replace=False)] = True
+    return out.reshape(gt.shape)
+
+
+def stratified_split(gt: np.ndarray, seed: int, fraction: float = 0.10, minimum: int = 10) -> Split:
+    train = _take(gt, gt > 0, lambda n: max(minimum, int(np.round(fraction * n))), seed)
+    return Split(train, (gt > 0) & ~train, seed)
+
+
+def design_split(gt: np.ndarray, seed: int = 42, fraction: float = 0.10, minimum: int = 10) -> np.ndarray:
+    return stratified_split(gt, seed, fraction, minimum).train
+
+
+def inner_split(gt: np.ndarray, pool: np.ndarray, seed: int = 7, fraction: float = 0.75) -> Tuple[np.ndarray, np.ndarray]:
+    """Inner-training and validation masks inside ``pool``."""
+    inner = _take(gt, pool, lambda n: int(np.round(fraction * n)), seed)
+    return inner, pool & ~inner
+
+
+def block_split(gt: np.ndarray, seed: int, grid: int = 16, fraction: float = 0.10) -> Split:
     h, w = gt.shape
-    bi = (np.arange(h)[:, None] // block) * ((w + block - 1) // block) + (np.arange(w)[None, :] // block)
+    rows = np.minimum(np.arange(h) * grid // h, grid - 1)
+    cols = np.minimum(np.arange(w) * grid // w, grid - 1)
+    block = rows[:, None] * grid + cols[None, :]
     labelled = gt > 0
-    target = train_fraction * labelled.sum()
-    order = rng.permutation(np.unique(bi))
-    per_block = np.bincount(bi[labelled], minlength=bi.max() + 1)
+    per_block = np.bincount(block[labelled], minlength=grid * grid)
     chosen, covered = [], 0
-    for b in order:
-        if covered >= target:
+    for b in np.random.default_rng(seed).permutation(grid * grid):
+        if covered >= fraction * labelled.sum():
             break
-        chosen.append(b)
-        covered += per_block[b]
-    train = np.isin(bi, chosen) & labelled
-    test = labelled & ~train
-    test &= np.isin(gt, np.unique(gt[train]))          # drop classes the training blocks never saw
-    return Split(train, test, seed, f"block{block}")
-
-
-def per_class_split(gt: np.ndarray, per_class: int = 200, seed: int = 0) -> Split:
-    rng = np.random.default_rng(seed)
-    train = np.zeros(gt.shape, bool)
-    for c in np.unique(gt[gt > 0]):
-        idx = np.flatnonzero(gt.ravel() == c)
-        k = min(per_class, max(1, len(idx) // 2))   # never take more than half of a small class
-        train.ravel()[rng.choice(idx, k, replace=False)] = True
-    return Split(train, (gt > 0) & ~train, seed, f"per_class{per_class}")
+        if per_block[b]:
+            chosen.append(b)
+            covered += per_block[b]
+    train = np.isin(block, chosen) & labelled
+    test = labelled & ~train & np.isin(gt, np.unique(gt[train]))
+    return Split(train, test, seed)
