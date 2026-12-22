@@ -7,7 +7,7 @@ the input scaling and the pooling have to agree (see docs/hed_pipelines.md):
 * ``caffe``     BGR minus the mean in grey levels, pooling rounds up; the input that HED weights
                 trained with the authors' recipe expect (hed-tensor 2.0.0). Reproduces Ch. 9.
 * ``imagenet``  RGB scaled to [0, 1] and standardised with the ImageNet mean and SD, pooling rounds
-                down; the pipeline the text of Ch. 9 describes for hed_pretrained_bsds.pth.
+                down; for checkpoints trained that way. It does not reproduce Ch. 9.
 
 Loading is strict: a file without all 13 backbone and 5 side convolutions raises an error, so a
 run can never use randomly initialised layers without saying so.

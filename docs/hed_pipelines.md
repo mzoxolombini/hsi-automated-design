@@ -7,7 +7,7 @@ HED weights only work with the input scaling they were trained with. The code ha
 | Input | BGR, grey levels minus the mean (104.007, 116.669, 122.679) | RGB scaled to [0, 1], standardised with the ImageNet mean and SD |
 | 2 x 2 pooling | rounds up | rounds down |
 | Weights | `hed-tensor` 2.0.0, trained with the original authors' recipe | `hed_pretrained_bsds.pth` |
-| Described in | version 2 of the chapter (14 December 2026) | the current text of Chapter 9 and Section 6.8 |
+| Described in | Chapter 9 and the technical specifications of Chapter 6 | an earlier draft of Chapter 9 |
 
 Both were run with the `hed-tensor` weights and compared with the mean edge loss on the test pairs (Table "Mean edge loss on the test pairs"). The loss is averaged over 16 random splits. The seeds of the thesis splits aren't in this repository, so differences of 0.01 to 0.02 are expected.
 

@@ -100,9 +100,9 @@ Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana
 | HED alone, OA | Indian Pines / Salinas | 86.25 / 91.67 | 87.17 / 91.59 |
 | ABC at K = 9, OA | Indian Pines | 76.37 | 76.82 |
 
-Three details aren't stated in the thesis, or differ from its text:
+Three details differ from the text of the thesis, or aren't stated in it:
 
-- **HED pipeline.** Chapter 9 describes ImageNet standardisation and pooling that rounds down. The results match a different pipeline, which is the default here. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
+- **HED runtime.** The thesis ran HED as an ONNX graph in OpenCV. Here the same network, weights and input run in PyTorch. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
 - **ABC.** Chapter 6 says the ABC was written in C. Here it's compiled with Numba, so no C compiler is needed.
 - **Linear SVM in region growing.** It stops after 200,000 iterations (`LINEAR_SVM_ITERATIONS` in `harness.py`), because some DoE settings may not finish otherwise.
 
