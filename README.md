@@ -116,4 +116,4 @@ Some details are reimplemented from the thesis text and need a check before numb
 
 ## Author
 
-Mzoxolo Mbini, University of Pretoria · ORCID [0009-0009-2181-5296](https://orcid.org/0009-0009-2181-5296) · u16350244@tuks.co.za
+Mzoxolo Mbini, University of Pretoria · ORCID [0009-0009-2181-5296](https://orcid.org/0009-0009-2181-5296) 
