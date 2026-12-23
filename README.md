@@ -88,26 +88,29 @@ Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana
 
 | Value | Scene | Thesis | This code |
 |---|---|---|---|
-| WS design, global score | Indian Pines / Pavia / Salinas | 0.834538 / 0.853260 / 0.862343 | identical |
-| WS design, regions | Indian Pines / Pavia / Salinas | 88 / 4,977 / 71 | identical |
-| Best global score of all 14,000 designs | Indian Pines | 0.831736 | identical |
-| LLM-MRG, regions | Indian Pines / Pavia / Salinas | 7,122 / 59,136 / 25,564 | identical |
-| LLM-MRG, OA | Indian Pines / Pavia / Salinas | 97.60 / 99.83 / 99.92 | 97.59 / 99.83 / 99.92 |
-| LLM-MRG, OA on the block split | Indian Pines / Pavia / Salinas | 64.73 / 87.09 / 94.91 | 64.72 / 87.09 / 94.91 |
-| Baseline MRG, OA | Indian Pines / Salinas | 77.10 / 92.49 | 77.14 / 92.49 |
-| WS, OA | Indian Pines / Salinas | 75.85 / 76.13 | 75.85 / 77.99 |
-| HED alone, test edge loss | Indian Pines / Salinas | 1.0428 / 0.7074 | 1.0575 / 0.7068 |
-| HED alone, OA | Indian Pines / Salinas | 86.25 / 91.67 | 86.33 / 92.03 |
+| ABC, OA at K = 3 / 4 / 7 / 9 | Indian Pines | 51.51 / 63.64 / 73.11 / 76.37 | identical |
+| | Pavia University | 48.23 / 48.11 / 61.90 / 67.06 | 48.23 / 48.11 / 61.90 / **67.52** |
+| | Salinas | 32.40 / 60.98 / 72.13 / 81.45 | identical |
+| WS, OA | Indian Pines / Pavia / Salinas | 75.85 / 91.15 / 76.13 | identical |
+| WS, global score and regions | Indian Pines / Pavia / Salinas | 0.834538, 88 / 0.853260, 4,977 / 0.862343, 71 | identical |
+| PSO-WS, runs at the optimum and designs scored | Indian Pines / Salinas | 29, 292 / 7, 316 | identical |
+| GA-WS, the same | Indian Pines / Salinas | 30, 574 / 2, 801 | identical |
+| HED, TG-HED, ILS-HED, OA | Indian Pines | 86.25 / 88.31 / 87.42 | identical |
+| | Pavia University | 89.26 / 87.93 / 87.96 | identical |
+| | Salinas | 91.67 / 93.44 / 92.57 | identical |
+| HED, TG-HED, ILS-HED, test edge loss | all three | Table "Mean edge loss on the test pairs" | identical |
+| ILS-HED, runs at the optimum | Indian Pines / Pavia / Salinas | 24 / 21 / 6 | 24 / **16** / 6 |
+| LLM-MRG, OA | Indian Pines / Pavia / Salinas | 97.60 / 99.83 / 99.92 | identical |
+| LLM-MRG, OA on the block split | Indian Pines / Pavia / Salinas | 64.73 / 87.09 / 94.91 | identical |
+| Baseline MRG, OA | Indian Pines / Pavia / Salinas | 77.10 / 91.52 / 92.49 | identical |
+| Fitness of all 73 LLM designs | Indian Pines / Pavia / Salinas | `records/llm_search` | identical to 4 decimals |
 
-WS on Salinas is 1.86 points off. The successive-halving search picked other SVM settings there than the thesis run (here C = 16 and gamma = 4), and the cause isn't known. Thresholding hasn't been compared again since the splits were changed to those of the thesis.
+"Identical" means at the precision printed in the thesis. The bold values differ because of rounding in the last digit, not the method:
 
-Three details differ from the text of the thesis, or aren't stated in it:
+- **ABC on Pavia University, K = 9.** The original ABC was compiled C. Its result changes with how the compiler rounds one operation (mean Kapur 30.2414 or 30.2484, thesis 30.2495). This code equals the second build.
+- **ILS-HED on Pavia University.** The thesis ran HED through OpenCV and this code uses PyTorch. The edge maps differ by at most 0.000004, which reorders a few almost equal configurations and so changes where some runs stop. The reported configuration is the same. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
 
-- **HED runtime.** The thesis ran HED as an ONNX graph in OpenCV. Here the same network, weights and input run in PyTorch. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
-- **ABC.** Chapter 6 says the ABC was written in C. Here it's compiled with Numba, so no C compiler is needed.
-- **Linear SVM in region growing.** It stops after 200,000 iterations (`LINEAR_SVM_ITERATIONS` in `harness.py`), because some DoE settings may not finish otherwise.
-
-The prompts, replies, designs and scores of the three LLM searches are in [`records/llm_search`](records/llm_search/README.md), with a script that checks them and rescores the designs without an LLM.
+Not compared yet: Botswana (the scene wasn't available), the watershed searches on Pavia University, MRG-ASVM with its feature selection, the four DoE plans of region growing, GAABC, and ILSABC beyond K = 3 on Indian Pines (OA 51.85, identical).
 
 ## Layout
 

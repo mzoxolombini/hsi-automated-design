@@ -27,16 +27,20 @@ class Split:
     test: np.ndarray        # bool (H, W)
     seed: int
     order: Optional[np.ndarray] = None      # flat indices of the training pixels in the order drawn
+    test_order: Optional[np.ndarray] = None # the same for the test pixels
 
 
-def _draw(gt: np.ndarray, pool: np.ndarray, count, seed: int) -> np.ndarray:
-    """Flat indices of the pixels taken from ``pool`` (flat indices), class by class, in the order drawn."""
-    rng, y, taken = np.random.default_rng(seed), gt.ravel()[pool], []
+def _draw(gt: np.ndarray, pool: np.ndarray, count, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Flat indices of the pixels taken from ``pool`` (flat indices) and of those left, class by class,
+    in the order drawn."""
+    rng, y, taken, left = np.random.default_rng(seed), gt.ravel()[pool], [], []
     for c in np.unique(y):
         idx = rng.permutation(pool[y == c])
         n = len(idx)
-        taken.append(idx[:min(max(count(n), 1), n - 1) if n > 1 else n])     # at least one on either side
-    return np.concatenate(taken)
+        m = min(max(count(n), 1), n - 1) if n > 1 else n     # at least one on either side
+        taken.append(idx[:m])
+        left.append(idx[m:])
+    return np.concatenate(taken), np.concatenate(left)
 
 
 def _mask(gt: np.ndarray, idx: np.ndarray) -> np.ndarray:
@@ -45,14 +49,14 @@ def _mask(gt: np.ndarray, idx: np.ndarray) -> np.ndarray:
     return out.reshape(gt.shape)
 
 
-def _training(gt, seed, fraction, minimum) -> np.ndarray:
+def _training(gt, seed, fraction, minimum) -> Tuple[np.ndarray, np.ndarray]:
     return _draw(gt, np.flatnonzero(gt > 0), lambda n: max(minimum, int(round(fraction * n))), seed)
 
 
 def stratified_split(gt: np.ndarray, seed: int, fraction: float = 0.10, minimum: int = 10) -> Split:
-    order = _training(gt, seed, fraction, minimum)
+    order, rest = _training(gt, seed, fraction, minimum)
     train = _mask(gt, order)
-    return Split(train, (gt > 0) & ~train, seed, order)
+    return Split(train, (gt > 0) & ~train, seed, order, rest)
 
 
 def design_split(gt: np.ndarray, seed: int = 42, fraction: float = 0.10, minimum: int = 10) -> np.ndarray:
@@ -61,15 +65,21 @@ def design_split(gt: np.ndarray, seed: int = 42, fraction: float = 0.10, minimum
 
 def inner_split(gt: np.ndarray, pool: np.ndarray, seed: int = 7, fraction: float = 0.75,
                 design_seed: int = 42) -> Tuple[np.ndarray, np.ndarray]:
-    """Inner-training and validation masks inside ``pool``.
+    """Inner-training and validation masks inside ``pool``; see ``inner_order``."""
+    inner, val = inner_order(gt, pool, seed, fraction, design_seed)
+    return _mask(gt, inner), _mask(gt, val)
+
+
+def inner_order(gt: np.ndarray, pool: np.ndarray, seed: int = 7, fraction: float = 0.75,
+                design_seed: int = 42) -> Tuple[np.ndarray, np.ndarray]:
+    """Flat indices of the inner-training and validation pixels, in the order drawn.
 
     The thesis shuffled the design pixels in the order in which the design split had drawn them, so
     that order is rebuilt here. A pool that is not that design split is taken in raster order."""
-    order = _training(gt, design_seed, 0.10, 10)
+    order = _training(gt, design_seed, 0.10, 10)[0]
     if not np.array_equal(_mask(gt, order), pool):
         order = np.flatnonzero(pool)
-    inner = _mask(gt, _draw(gt, order, lambda n: int(round(fraction * n)), seed))
-    return inner, pool & ~inner
+    return _draw(gt, order, lambda n: int(round(fraction * n)), seed)
 
 
 def block_split(gt: np.ndarray, seed: int, grid: int = 16, fraction: float = 0.10) -> Split:

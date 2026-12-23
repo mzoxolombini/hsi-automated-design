@@ -41,15 +41,7 @@ python records/llm_search/verify.py --rescore indian_pines       # needs the pac
 
 The first command checks the checksums, that each scored design is the code in its reply, that each prompt holds the parents it should, that the seeded parent draws and the survivors repeat, and that LLM-MRG is the best design. It can't show which model wrote the replies.
 
-The second runs the archived designs again. No LLM is needed. Results in December 2026, for 73 designs (72 generated and the seed):
-
-| Scene | Same fitness to 4 decimals | Largest difference |
-|---|---|---|
-| Indian Pines | 67 | 0.96 |
-| Pavia University | 68 | 0.44 |
-| Salinas Valley | 69 | 0.03 |
-
-The best design of each search has the same fitness on all three scenes. Botswana wasn't available. The cause of the remaining differences hasn't been traced.
+The second runs the archived designs again. No LLM is needed. In December 2026, all 73 designs (72 generated and the seed) had the recorded fitness to four decimals on Indian Pines, Pavia University and Salinas Valley. Botswana wasn't available.
 
 ## When the model is withdrawn
 

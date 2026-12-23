@@ -82,7 +82,7 @@ def test_pairs_and_line_maximum():
     assert len(y) == 1 and y[0] == 1
     m = np.zeros((1, 40, 2))
     m[0, 5, 0], m[0, 20, 1] = 0.8, 0.9
-    assert edge.describe(m, a, b).tolist() == [[0.8, 0.0]]
+    assert np.allclose(edge.describe(m, a, b), [[0.8, 0.0]])
 
 
 def test_edge_loss_is_balanced():

@@ -42,7 +42,7 @@ def test_glcm_against_scikit_image(rng):
     f = rglib.glcm88(np.zeros((12, 12), int), img).reshape(4, 22)
     q = np.minimum(((img - img.min()) / (np.ptp(img) + 1e-12) * 8).astype(int), 7).astype(np.uint8)
     g = graycomatrix(q, [1], [0, np.pi / 2], levels=8, symmetric=True, normed=True)
-    for column, name in ((1, "contrast"), (2, "correlation"), (6, "dissimilarity"), (7, "ASM"), (10, "homogeneity")):
+    for column, name in ((1, "contrast"), (2, "correlation"), (5, "dissimilarity"), (6, "ASM"), (20, "homogeneity")):
         assert np.allclose(f[[0, 2], column], graycoprops(g, name)[0])
 
 
