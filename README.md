@@ -97,7 +97,7 @@ Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana
 | GA-WS, the same | Indian Pines / Salinas | 30, 574 / 2, 801 | identical |
 | HED, TG-HED, ILS-HED, OA | Indian Pines | 86.25 / 88.31 / 87.42 | identical |
 | | Pavia University | 89.26 / 87.93 / 87.96 | identical |
-| | Salinas | 91.67 / 93.44 / 92.57 | identical |
+| | Salinas | 91.67 / 93.44 / 92.57 | 91.67 / **93.43** / 92.57 |
 | HED, TG-HED, ILS-HED, test edge loss | all three | Table "Mean edge loss on the test pairs" | identical |
 | ILS-HED, runs at the optimum | Indian Pines / Pavia / Salinas | 24 / 21 / 6 | 24 / **16** / 6 |
 | LLM-MRG, OA | Indian Pines / Pavia / Salinas | 97.60 / 99.83 / 99.92 | identical |
@@ -105,10 +105,11 @@ Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana
 | Baseline MRG, OA | Indian Pines / Pavia / Salinas | 77.10 / 91.52 / 92.49 | identical |
 | Fitness of all 73 LLM designs | Indian Pines / Pavia / Salinas | `records/llm_search` | identical to 4 decimals |
 
-"Identical" means at the precision printed in the thesis. The bold values differ because of rounding in the last digit, not the method:
+"Identical" means at the precision printed in the thesis. Three values, in bold, differ:
 
 - **ABC on Pavia University, K = 9.** The original ABC was compiled C. Its result changes with how the compiler rounds one operation (mean Kapur 30.2414 or 30.2484, thesis 30.2495). This code equals the second build.
 - **ILS-HED on Pavia University.** The thesis ran HED through OpenCV and this code uses PyTorch. The edge maps differ by at most 0.000004, which reorders a few almost equal configurations and so changes where some runs stop. The reported configuration is the same. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
+- **TG-HED on Salinas.** The mean OA is 93.4345 here, against 93.44 in the thesis. The configuration and the test edge loss are the same. The PyTorch edge maps are the likely cause, but this wasn't confirmed.
 
 Not compared yet: Botswana (the scene wasn't available), the watershed searches on Pavia University, MRG-ASVM with its feature selection, the four DoE plans of region growing, GAABC, and ILSABC beyond K = 3 on Indian Pines (OA 51.85, identical).
 
