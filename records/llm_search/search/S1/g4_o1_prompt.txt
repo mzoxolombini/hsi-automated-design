@@ -1,0 +1,437 @@
+You are an expert in hyperspectral image analysis and in the design of segmentation algorithms. You improve a region-growing segmentation and classification pipeline for hyperspectral images. Reply with a single complete Python file and nothing else.
+
+## Task
+The starting point is MRG, a modified region-growing method transferred from MRI. Designs are scored by the fitness below.
+
+## Design contract. Reply with ONE complete Python file that defines:
+- DESCRIPTION: one sentence describing the idea of the design
+- PARAMS: dict holding every number the design uses
+- CLASSIFIER: dict {"kernel": "linear" or "rbf", "C": float, "gamma": float or "scale" or "<k>*scale"}
+  ("scale" is 1/d for d standardised features). The harness standardises the region features and trains an SVM.
+- segment(ctx, params) -> H x W region map. RULE (enforced by the harness): segment must RETURN the region map
+  produced by a call to ctx.grow(...), unchanged. You may choose what to grow on (space), the growth unit
+  (pixels or superpixels you build), the seed_value image, the orientation map and all thresholds, but you must
+  keep all four parts of the growth rule: use_orientation must stay True, distances are always to the seed, and
+  growth stays inside the grid cells (grid >= 2). Any post-processing of the map (merging, relabelling,
+  splitting) is not allowed. A design that breaks this rule scores 0.
+- region_features(ctx, regions, rows, params) -> len(rows) x d float array: one feature vector for each region id
+  in `rows` (regions is the relabelled map with ids 0..n-1; rows are the regions that hold labelled pixels).
+The harness gives each pixel the label that the SVM predicts for its region.
+
+## Building blocks (ctx.lib, module rglib; numpy, scipy, scikit-image, scikit-learn and numba may also be imported):
+- ctx.grow(space, units=None, T_I=0.04, T_O=10.0, grid=3, nbins=256, seed_value=None, orient=None, use_orientation=True)
+    The MRG growth rule. Its four parts: (i) seeds are taken in order of histogram frequency of seed_value
+    (nbins bins, computed per grid cell; ties in raster order); (ii) a candidate joins a region only if the RMS
+    distance between its value in `space` and the value of the region's SEED is at most T_I; (iii) and only if its
+    orientation is within T_O degrees of the seed's orientation; (iv) regions grow only inside the cells of a grid x grid partition.
+    space: H x W or H x W x d array. units: None (pixels) or an H x W map of superpixel labels 0..n-1, in which
+    case the rule is applied to superpixels (their mean value, their circular-mean orientation, the cell of their
+    centroid). seed_value: H x W scalar image used for the histogram (default: first channel of space).
+    orient: H x W orientation in degrees (default: orientation of seed_value). Returns an H x W region map.
+- ctx.lib.superpixels(img, n_segments=None, size=None, compactness=0.1, sigma=0.0) -> H x W SLIC labels 0..n-1
+- ctx.lib.orientation(img) -> H x W gradient direction in degrees
+- ctx.lib.region_mean(regions, X), ctx.lib.region_std(regions, X) -> n_regions x d (X is H x W or H x W x d)
+- ctx.lib.region_size(regions) -> n_regions
+- ctx.lib.region_adjacency(regions) -> (indptr, neighbours) CSR of touching regions (8-neighbourhood)
+- ctx.lib.neighbour_mean(regions, feats) -> mean of the features of each region's touching regions
+- ctx.lib.glcm88(regions, img, rows=None, levels=8) -> 88 GLCM features of img inside each requested region
+Data in ctx (unlabelled only; labels are never visible to a design):
+- ctx.V: H x W value channel of the HSV image formed by the first three principal components (scaled to [0, 1])
+- ctx.pcs: H x W x 10 first ten principal components, standardised
+- ctx.bands: H x W x B all spectral bands, standardised
+- ctx.orientation: H x W gradient direction of ctx.V in degrees
+- ctx.H, ctx.W; ctx.rng: a seeded numpy Generator
+
+## Fitness (maximised, 0 to 100), computed on four scenes (Indian Pines, Pavia University, Salinas Valley,
+Botswana) and averaged. On each scene, 10% of the labelled pixels of each class form a training split; the rest
+is never used during the search. Inside the training split: a stratified 75/25 pixel split gives OA_val and
+macro F1 mF1_val (the SVM is trained on the regions that hold the 75% pixels, each region taking the majority
+label of those pixels); and a random 25% of the design's regions that hold training pixels are held out whole
+and predicted by an SVM trained on the other regions, giving OA_grp. F = (OA_val + OA_grp + 100*mF1_val) / 3.
+Small regions let a test pixel share a region with training pixels; OA_grp measures how well regions the
+classifier has not seen are classified. Runtime limit: 300 s per scene (the process is stopped at 600 s).
+Scene sizes: Indian Pines 145x145 (200 bands), Pavia University 610x340 (103), Salinas 512x217 (204),
+Botswana 1476x256 (145).
+
+## Operator E1 (explore): below is the current population. Write a design whose core idea differs from all of them.
+
+### Population member 1 (fitness 97.32)
+Feedback per scene:
+  IP: F=92.06 OA_val=93.87 OA_grp=90.46 mF1_val=0.918 regions=1744 mean_size=12.1px train_purity=99.5% time=1s
+  PU: F=98.98 OA_val=99.35 OA_grp=98.93 mF1_val=0.987 regions=13696 mean_size=15.1px train_purity=100.0% time=3s
+  SA: F=98.66 OA_val=99.34 OA_grp=97.49 mF1_val=0.992 regions=4178 mean_size=26.6px train_purity=99.9% time=2s
+  BO: F=99.59 OA_val=100.00 OA_grp=98.78 mF1_val=1.000 regions=29047 mean_size=13.0px train_purity=100.0% time=6s
+Code:
+```python
+import numpy as np
+from scipy import ndimage
+
+DESCRIPTION = "Superpixel MRG with multi-scale spatial context: SLIC superpixels on leading PCs are grown seed-referenced in 10-PC space (histogram-frequency seeds on V, loose orientation test, 2x2 grid), and each region is described by its mean spectrum, PC mean/std, one- and two-hop neighbour context, log size and region means of Gaussian-smoothed PCs at several scales, so that regions unseen in training are classified from their wider spatial neighbourhood, with an RBF SVM."
+
+PARAMS = {
+    "sp_size": 12,          # target superpixel size in pixels
+    "sp_compactness": 0.1,
+    "sp_sigma": 0.5,
+    "sp_pcs": 5,            # number of PCs used to build superpixels
+    "T_I": 0.35,            # RMS distance threshold in standardised 10-PC space
+    "T_O": 60.0,            # orientation tolerance (degrees)
+    "grid": 2,
+    "nbins": 64,
+    "pc_weight": 1.0,
+    "ctx_sigma_1": 2.0,     # Gaussian scales for spatial-context features
+    "ctx_sigma_2": 5.0,
+    "ctx_sigma_3": 10.0,
+    "ctx_weight": 1.0,      # multiplier on context features
+    "band_weight": 1.0,     # multiplier on mean-spectrum features
+}
+
+CLASSIFIER = {"kernel": "rbf", "C": 100.0, "gamma": "scale"}
+
+LABELING = "region"
+
+
+def segment(ctx, params):
+    lib = ctx.lib
+    k = int(params["sp_pcs"])
+    units = lib.superpixels(ctx.pcs[..., :k], size=int(params["sp_size"]),
+                            compactness=params["sp_compactness"], sigma=params["sp_sigma"])
+    space = ctx.pcs * params["pc_weight"]
+    return ctx.grow(space, units=units, T_I=params["T_I"], T_O=params["T_O"],
+                    grid=int(params["grid"]), nbins=int(params["nbins"]),
+                    seed_value=ctx.V, orient=ctx.orientation, use_orientation=True)
+
+
+def _smooth(img, sigma):
+    out = np.empty_like(img, dtype=float)
+    for c in range(img.shape[2]):
+        out[..., c] = ndimage.gaussian_filter(img[..., c].astype(float), sigma=sigma, mode="reflect")
+    return out
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    rows = np.asarray(rows)
+    mean_bands = lib.region_mean(regions, ctx.bands)
+    mean_pcs = lib.region_mean(regions, ctx.pcs)
+    std_pcs = lib.region_std(regions, ctx.pcs)
+    nb_pcs = lib.neighbour_mean(regions, mean_pcs)
+    nb2_pcs = lib.neighbour_mean(regions, nb_pcs)
+    size = np.log1p(np.asarray(lib.region_size(regions), dtype=float)).reshape(-1, 1)
+
+    cw = float(params["ctx_weight"])
+    ctx_feats = []
+    for key in ("ctx_sigma_1", "ctx_sigma_2", "ctx_sigma_3"):
+        sm = _smooth(ctx.pcs, float(params[key]))
+        ctx_feats.append(lib.region_mean(regions, sm)[rows] * cw)
+
+    feats = np.hstack([mean_bands[rows] * float(params["band_weight"]),
+                       mean_pcs[rows], std_pcs[rows],
+                       nb_pcs[rows], nb2_pcs[rows] * cw, size[rows]] + ctx_feats)
+    return np.nan_to_num(feats.astype(float))
+
+```
+
+### Population member 2 (fitness 97.01)
+Feedback per scene:
+  IP: F=92.52 OA_val=94.64 OA_grp=87.45 mF1_val=0.955 regions=1882 mean_size=11.2px train_purity=98.5% time=1s
+  PU: F=99.03 OA_val=99.06 OA_grp=99.42 mF1_val=0.986 regions=13939 mean_size=14.9px train_purity=100.0% time=4s
+  SA: F=99.35 OA_val=99.56 OA_grp=99.22 mF1_val=0.993 regions=3513 mean_size=31.6px train_purity=99.9% time=2s
+  BO: F=97.13 OA_val=96.30 OA_grp=98.81 mF1_val=0.963 regions=28984 mean_size=13.0px train_purity=100.0% time=8s
+Code:
+```python
+import numpy as np
+from scipy import ndimage as ndi
+from skimage.segmentation import felzenszwalb
+
+DESCRIPTION = "Edge-aware graph MRG with spatial priors: Felzenszwalb graph segments on the leading PCs, cut by a fine block lattice to bound their size, are grown seed-referenced in Gaussian-smoothed PC space with seeds ranked on a smoothed PC1 histogram and orientation from that smoothed PC1, and each region is described by its spectrum, PC statistics, neighbour context and replicated normalised centroid coordinates so that unseen regions are classified by both spectrum and spatial location with an RBF SVM."
+
+PARAMS = {
+    "fz_pcs": 3,            # PCs used for the Felzenszwalb graph
+    "fz_scale": 30.0,       # Felzenszwalb scale (larger -> bigger segments)
+    "fz_sigma": 0.5,        # Felzenszwalb pre-smoothing
+    "fz_min_size": 6,       # minimum segment size in pixels
+    "block": 6,             # block lattice size bounding unit extent (pixels)
+    "space_sigma": 0.7,     # Gaussian smoothing of the growth space
+    "grow_pcs": 10,         # PCs forming the growth space
+    "seed_sigma": 1.0,      # smoothing of PC1 used for seeds and orientation
+    "T_I": 0.35,            # RMS distance threshold to the seed
+    "T_O": 60.0,            # orientation tolerance (degrees)
+    "grid": 2,
+    "nbins": 64,
+    "ctx_sigma": 3.0,       # Gaussian scale of local-window PC context
+    "coord_reps": 8,        # replications of centroid coordinates (feature weight)
+}
+
+CLASSIFIER = {"kernel": "rbf", "C": 100.0, "gamma": "scale"}
+
+LABELING = "region"
+
+
+def _to_unit(img):
+    img = np.asarray(img, dtype=np.float64)
+    lo = np.percentile(img, 1.0)
+    hi = np.percentile(img, 99.0)
+    if hi - lo < 1e-12:
+        hi = lo + 1.0
+    return np.clip((img - lo) / (hi - lo), 0.0, 1.0)
+
+
+def _units(ctx, params):
+    H, W = ctx.H, ctx.W
+    k = int(params["fz_pcs"])
+    img = np.stack([_to_unit(ctx.pcs[:, :, c]) for c in range(k)], axis=2)
+    if k == 1:
+        img = img[:, :, 0]
+        fz = felzenszwalb(img, scale=float(params["fz_scale"]), sigma=float(params["fz_sigma"]),
+                          min_size=int(params["fz_min_size"]), channel_axis=None)
+    else:
+        fz = felzenszwalb(img, scale=float(params["fz_scale"]), sigma=float(params["fz_sigma"]),
+                          min_size=int(params["fz_min_size"]), channel_axis=-1)
+    b = max(2, int(params["block"]))
+    rr = (np.arange(H) // b)[:, None]
+    cc = (np.arange(W) // b)[None, :]
+    nbc = (W + b - 1) // b
+    blk = rr * nbc + cc
+    combo = fz.astype(np.int64) * (int(blk.max()) + 1) + blk.astype(np.int64)
+    # split combos into connected pieces so each unit is spatially contiguous
+    _, inv = np.unique(combo.ravel(), return_inverse=True)
+    inv = inv.reshape(H, W)
+    out = np.full((H, W), -1, dtype=np.int64)
+    nxt = 0
+    objs = ndi.find_objects(inv + 1)
+    for lab, sl in enumerate(objs):
+        if sl is None:
+            continue
+        mask = inv[sl] == lab
+        cl, n = ndi.label(mask, structure=np.ones((3, 3), dtype=bool))
+        sub = out[sl]
+        sub[mask] = cl[mask] - 1 + nxt
+        out[sl] = sub
+        nxt += n
+    return out
+
+
+def segment(ctx, params):
+    units = _units(ctx, params)
+    k_g = int(params["grow_pcs"])
+    s = float(params["space_sigma"])
+    space = np.empty((ctx.H, ctx.W, k_g), dtype=np.float64)
+    for c in range(k_g):
+        ch = np.asarray(ctx.pcs[:, :, c], dtype=np.float64)
+        space[:, :, c] = ndi.gaussian_filter(ch, s) if s > 0 else ch
+    pc1 = ndi.gaussian_filter(np.asarray(ctx.pcs[:, :, 0], dtype=np.float64), float(params["seed_sigma"]))
+    seed_value = _to_unit(pc1)
+    orient = ctx.lib.orientation(seed_value)
+    return ctx.grow(space, units=units, T_I=float(params["T_I"]), T_O=float(params["T_O"]),
+                    grid=int(params["grid"]), nbins=int(params["nbins"]),
+                    seed_value=seed_value, orient=orient, use_orientation=True)
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    rows = np.asarray(rows)
+    H, W = regions.shape
+    pcs = np.asarray(ctx.pcs, dtype=np.float64)
+    band_mean = np.nan_to_num(np.asarray(lib.region_mean(regions, ctx.bands), dtype=np.float64))
+    pc_mean = np.nan_to_num(np.asarray(lib.region_mean(regions, pcs), dtype=np.float64))
+    pc_std = np.nan_to_num(np.asarray(lib.region_std(regions, pcs), dtype=np.float64))
+    nb1 = np.nan_to_num(np.asarray(lib.neighbour_mean(regions, pc_mean), dtype=np.float64))
+    cs = float(params["ctx_sigma"])
+    sm = np.empty_like(pcs)
+    for c in range(pcs.shape[2]):
+        sm[:, :, c] = ndi.gaussian_filter(pcs[:, :, c], cs)
+    sm_mean = np.nan_to_num(np.asarray(lib.region_mean(regions, sm), dtype=np.float64))
+    yy, xx = np.mgrid[0:H, 0:W]
+    coords = np.stack([yy / max(H - 1, 1), xx / max(W - 1, 1)], axis=2).astype(np.float64)
+    cmean = np.nan_to_num(np.asarray(lib.region_mean(regions, coords), dtype=np.float64))
+    reps = max(1, int(params["coord_reps"]))
+    size = np.log1p(np.asarray(lib.region_size(regions), dtype=np.float64)).reshape(-1, 1)
+    feats = np.hstack([
+        band_mean[rows],
+        pc_mean[rows],
+        pc_std[rows],
+        nb1[rows],
+        sm_mean[rows],
+        np.tile(cmean[rows], (1, reps)),
+        size[rows],
+    ])
+    return np.nan_to_num(feats, nan=0.0, posinf=0.0, neginf=0.0)
+
+```
+
+### Population member 3 (fitness 96.31)
+Feedback per scene:
+  IP: F=88.38 OA_val=91.95 OA_grp=83.97 mF1_val=0.892 regions=1744 mean_size=12.1px train_purity=99.5% time=1s
+  PU: F=98.78 OA_val=99.16 OA_grp=98.73 mF1_val=0.985 regions=13696 mean_size=15.1px train_purity=100.0% time=3s
+  SA: F=98.48 OA_val=99.04 OA_grp=97.36 mF1_val=0.990 regions=4178 mean_size=26.6px train_purity=99.9% time=2s
+  BO: F=99.59 OA_val=100.00 OA_grp=98.78 mF1_val=1.000 regions=29047 mean_size=13.0px train_purity=100.0% time=5s
+Code:
+```python
+import numpy as np
+from scipy import ndimage
+
+DESCRIPTION = "Superpixel MRG with multi-scale spatial context descriptors: SLIC superpixels on leading PCs are grown seed-referenced in 10-PC space (V histogram seeds, loose orientation test, 2x2 grid), and each region is described by its mean spectrum, PC mean/std, one- and two-ring neighbour PC means, and region means of Gaussian-smoothed PCs at two scales so that unseen regions are classified from their wider spatial neighbourhood, by an RBF SVM."
+
+PARAMS = {
+    "sp_size": 12,          # target superpixel size in pixels
+    "sp_compactness": 0.1,
+    "sp_sigma": 0.5,
+    "sp_pcs": 5,            # number of PCs used to build superpixels
+    "T_I": 0.35,            # RMS distance threshold in standardised 10-PC space
+    "T_O": 60.0,            # orientation tolerance (degrees)
+    "grid": 2,
+    "nbins": 64,
+    "pc_weight": 1.0,
+    "ctx_sigma_1": 2.0,     # Gaussian scale (pixels) of first context feature
+    "ctx_sigma_2": 5.0,     # Gaussian scale (pixels) of second context feature
+    "ctx_weight": 1.0,      # multiplier applied to context features
+}
+
+CLASSIFIER = {"kernel": "rbf", "C": 100.0, "gamma": "scale"}
+
+LABELING = "region"
+
+
+def segment(ctx, params):
+    lib = ctx.lib
+    k = int(params["sp_pcs"])
+    units = lib.superpixels(ctx.pcs[..., :k], size=int(params["sp_size"]),
+                            compactness=params["sp_compactness"], sigma=params["sp_sigma"])
+    space = ctx.pcs * params["pc_weight"]
+    return ctx.grow(space, units=units, T_I=params["T_I"], T_O=params["T_O"],
+                    grid=int(params["grid"]), nbins=int(params["nbins"]),
+                    seed_value=ctx.V, orient=ctx.orientation, use_orientation=True)
+
+
+def _smooth_pcs(pcs, sigma):
+    out = np.empty_like(pcs, dtype=float)
+    for c in range(pcs.shape[2]):
+        out[..., c] = ndimage.gaussian_filter(pcs[..., c].astype(float), sigma=sigma, mode="reflect")
+    return out
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    rows = np.asarray(rows)
+    w = float(params["ctx_weight"])
+    mean_bands = lib.region_mean(regions, ctx.bands)
+    mean_pcs = lib.region_mean(regions, ctx.pcs)
+    std_pcs = lib.region_std(regions, ctx.pcs)
+    nb1 = lib.neighbour_mean(regions, mean_pcs)
+    nb2 = lib.neighbour_mean(regions, nb1)
+    sm1 = lib.region_mean(regions, _smooth_pcs(ctx.pcs, float(params["ctx_sigma_1"])))
+    sm2 = lib.region_mean(regions, _smooth_pcs(ctx.pcs, float(params["ctx_sigma_2"])))
+    size = np.log1p(np.asarray(lib.region_size(regions), dtype=float)).reshape(-1, 1)
+    feats = np.hstack([mean_bands[rows], mean_pcs[rows], std_pcs[rows],
+                       w * nb1[rows], w * nb2[rows], w * sm1[rows], w * sm2[rows],
+                       size[rows]])
+    return np.nan_to_num(feats.astype(float))
+
+```
+
+### Population member 4 (fitness 96.30)
+Feedback per scene:
+  IP: F=88.23 OA_val=91.95 OA_grp=82.44 mF1_val=0.903 regions=1744 mean_size=12.1px train_purity=99.5% time=1s
+  PU: F=98.84 OA_val=99.25 OA_grp=98.73 mF1_val=0.985 regions=13696 mean_size=15.1px train_purity=100.0% time=4s
+  SA: F=98.55 OA_val=99.04 OA_grp=97.56 mF1_val=0.990 regions=4178 mean_size=26.6px train_purity=99.9% time=3s
+  BO: F=99.59 OA_val=100.00 OA_grp=98.78 mF1_val=1.000 regions=29047 mean_size=13.0px train_purity=100.0% time=8s
+Code:
+```python
+import numpy as np
+from scipy import ndimage as ndi
+
+DESCRIPTION = "SLIC-superpixel MRG with combined context descriptors: SLIC superpixels on leading PCs are grown seed-referenced in 10-PC space (V histogram seeds, loose orientation test, 2x2 grid), and each region is described by its mean spectrum, PC mean/std, an extended morphological profile of leading PCs, one- and two-ring neighbour PC means and region means of Gaussian-smoothed PCs at two scales, classified by an RBF SVM."
+
+PARAMS = {
+    "sp_size": 12,          # target superpixel size in pixels
+    "sp_compactness": 0.1,
+    "sp_sigma": 0.5,
+    "sp_pcs": 5,            # PCs used to build superpixels
+    "grow_pcs": 10,         # PCs forming the growth space
+    "T_I": 0.35,            # RMS distance threshold to the seed
+    "T_O": 60.0,            # orientation tolerance (degrees)
+    "grid": 2,
+    "nbins": 64,
+    "ctx_sigma_1": 2.0,     # Gaussian scale of first smoothed-PC context
+    "ctx_sigma_2": 5.0,     # Gaussian scale of second smoothed-PC context
+    "ctx_weight": 1.0,      # multiplier for smoothed and ring-1 context
+    "ring2_weight": 0.75,   # multiplier for second-ring context
+    "emp_pcs": 3,           # PCs used for the morphological profile
+    "emp_size1": 3,         # structuring element sizes
+    "emp_size2": 7,
+    "emp_weight": 1.0,
+}
+
+CLASSIFIER = {"kernel": "rbf", "C": 100.0, "gamma": "scale"}
+
+LABELING = "region"
+
+
+def segment(ctx, params):
+    lib = ctx.lib
+    pcs = np.ascontiguousarray(ctx.pcs, dtype=np.float64)
+    k = int(params["sp_pcs"])
+    units = lib.superpixels(pcs[..., :k], size=int(params["sp_size"]),
+                            compactness=float(params["sp_compactness"]),
+                            sigma=float(params["sp_sigma"]))
+    space = np.ascontiguousarray(pcs[..., :int(params["grow_pcs"])])
+    return ctx.grow(space, units=units, T_I=float(params["T_I"]), T_O=float(params["T_O"]),
+                    grid=int(params["grid"]), nbins=int(params["nbins"]),
+                    seed_value=ctx.V, orient=ctx.orientation, use_orientation=True)
+
+
+def _smooth_pcs(pcs, sigma):
+    out = np.empty(pcs.shape, dtype=np.float64)
+    for c in range(pcs.shape[2]):
+        out[..., c] = ndi.gaussian_filter(pcs[..., c], sigma=sigma, mode="reflect")
+    return out
+
+
+def _emp(pcs, params):
+    k = int(params["emp_pcs"])
+    sizes = [int(params["emp_size1"]), int(params["emp_size2"])]
+    layers = []
+    for c in range(k):
+        ch = pcs[:, :, c]
+        for s in sizes:
+            layers.append(ndi.grey_opening(ch, size=(s, s)))
+            layers.append(ndi.grey_closing(ch, size=(s, s)))
+    return np.stack(layers, axis=2)
+
+
+def _clean(a):
+    return np.nan_to_num(np.asarray(a, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    rows = np.asarray(rows)
+    pcs = np.asarray(ctx.pcs, dtype=np.float64)
+    w = float(params["ctx_weight"])
+    w2 = float(params["ring2_weight"])
+    we = float(params["emp_weight"])
+
+    band_mean = _clean(lib.region_mean(regions, ctx.bands))
+    pc_mean = _clean(lib.region_mean(regions, pcs))
+    pc_std = _clean(lib.region_std(regions, pcs))
+    emp_mean = _clean(lib.region_mean(regions, _emp(pcs, params)))
+    nb1 = _clean(lib.neighbour_mean(regions, pc_mean))
+    nb2 = _clean(lib.neighbour_mean(regions, nb1))
+    sm1 = _clean(lib.region_mean(regions, _smooth_pcs(pcs, float(params["ctx_sigma_1"]))))
+    sm2 = _clean(lib.region_mean(regions, _smooth_pcs(pcs, float(params["ctx_sigma_2"]))))
+    size = np.log1p(np.asarray(lib.region_size(regions), dtype=np.float64)).reshape(-1, 1)
+
+    feats = np.hstack([
+        band_mean[rows],
+        pc_mean[rows],
+        pc_std[rows],
+        we * emp_mean[rows],
+        w * nb1[rows],
+        w2 * nb2[rows],
+        w * sm1[rows],
+        w * sm2[rows],
+        size[rows],
+    ])
+    return _clean(feats)
+
+```

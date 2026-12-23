@@ -19,6 +19,7 @@ from ..evaluation.stats import random_beats
 from ..hla import DesignSpace, ga, pso
 from ..paradigms import watershed as wst
 from ..regions import majority_vote, reconstruct
+from ..seeding import watershed_seeds
 from ..utils import load_json, save_json
 
 METHODS = ("WS", "PSO-WS", "GA-WS")
@@ -94,7 +95,7 @@ def tune(ws, cfg: Dict[str, Any]) -> None:
     out = {"optimum": table.optimum, "designs": table.size, "WS": {
         "design": design, "score": gs, "rank": rank, "effects": t.effects, "runs": t.runs,
         "p_random_better": random_beats(rank - 1, table.size, len(t.runs))}}
-    seeds = iter(ws.rng_seeds(2 * runs, 300))
+    seeds = iter(watershed_seeds(ws.dataset, runs, ws.seeds["master_seed"]))
     for name, search, params in (("PSO-WS", pso, cfg["hla"]["pso"]), ("GA-WS", ga, cfg["hla"]["ga"])):
         results = []
         for _ in range(runs):

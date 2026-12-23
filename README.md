@@ -78,35 +78,39 @@ The settings are in `configs/protocol.yaml` and follow Chapter 6.
 - **Classifier:** an RBF SVM on the PCs that explain 99% of the variance, followed by a majority vote in each region. Region growing classifies region features instead.
 - **Measures:** OA, AA and kappa, plus the objective of each paradigm, PSNR and MSE, and the search cost.
 - **Tests:** paired Wilcoxon signed-rank over the 30 runs with the Holm correction, and Mann-Whitney U between PSO-WS and GA-WS.
-- **Seeds:** each scene has a master seed drawn from the clock and stored in `results/shared/<scene>/seeds.json`. Set `master_seed` in the config to repeat a run.
+- **Seeds:** `master_seed` is 20261213, the one of the thesis. Set it to `null` to draw one from the clock; it's stored in `results/shared/<scene>/seeds.json`.
 
 ## How closely it reproduces the thesis
 
-The accuracies in the thesis are in [`docs/results.md`](docs/results.md). A new run draws new splits, so its means differ slightly from those tables.
+The accuracies in the thesis are in [`docs/results.md`](docs/results.md). Master seed 20261213, the default, gives the design split, the 30 test splits and the block draws of the thesis.
 
 Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana wasn't available for this check.
 
 | Value | Scene | Thesis | This code |
 |---|---|---|---|
-| WS design, global score | Indian Pines / Pavia / Salinas | 0.834538 / 0.853260 / 0.862343 | identical |
-| WS design, regions | Indian Pines / Pavia / Salinas | 88 / 4,977 / 71 | identical |
-| Best global score of all 14,000 designs | Indian Pines | 0.831736 | identical |
-| LLM-MRG, regions | Indian Pines / Pavia / Salinas | 7,122 / 59,136 / 25,564 | identical |
-| LLM-MRG, OA | Indian Pines / Pavia / Salinas | 97.60 / 99.83 / 99.92 | 97.60 / 99.82 / 99.92 |
-| LLM-MRG, OA on the block split | Indian Pines / Pavia / Salinas | 64.73 / 87.09 / 94.91 | 63.82 / 85.41 / 93.33 |
-| Baseline MRG, OA | Indian Pines / Salinas | 77.10 / 92.49 | 76.88 / 92.61 |
-| WS, OA | Indian Pines / Salinas | 75.85 / 76.13 | 76.72 / 76.40 |
-| HED alone, test edge loss | Indian Pines / Salinas | 1.0428 / 0.7074 | 1.0437 / 0.6912 |
-| HED alone, OA | Indian Pines / Salinas | 86.25 / 91.67 | 87.17 / 91.59 |
-| ABC at K = 9, OA | Indian Pines | 76.37 | 76.82 |
+| ABC, OA at K = 3 / 4 / 7 / 9 | Indian Pines | 51.51 / 63.64 / 73.11 / 76.37 | identical |
+| | Pavia University | 48.23 / 48.11 / 61.90 / 67.06 | 48.23 / 48.11 / 61.90 / **67.52** |
+| | Salinas | 32.40 / 60.98 / 72.13 / 81.45 | identical |
+| WS, OA | Indian Pines / Pavia / Salinas | 75.85 / 91.15 / 76.13 | identical |
+| WS, global score and regions | Indian Pines / Pavia / Salinas | 0.834538, 88 / 0.853260, 4,977 / 0.862343, 71 | identical |
+| PSO-WS, runs at the optimum and designs scored | Indian Pines / Salinas | 29, 292 / 7, 316 | identical |
+| GA-WS, the same | Indian Pines / Salinas | 30, 574 / 2, 801 | identical |
+| HED, TG-HED, ILS-HED, OA | Indian Pines | 86.25 / 88.31 / 87.42 | identical |
+| | Pavia University | 89.26 / 87.93 / 87.96 | identical |
+| | Salinas | 91.67 / 93.44 / 92.57 | identical |
+| HED, TG-HED, ILS-HED, test edge loss | all three | Table "Mean edge loss on the test pairs" | identical |
+| ILS-HED, runs at the optimum | Indian Pines / Pavia / Salinas | 24 / 21 / 6 | 24 / **16** / 6 |
+| LLM-MRG, OA | Indian Pines / Pavia / Salinas | 97.60 / 99.83 / 99.92 | identical |
+| LLM-MRG, OA on the block split | Indian Pines / Pavia / Salinas | 64.73 / 87.09 / 94.91 | identical |
+| Baseline MRG, OA | Indian Pines / Pavia / Salinas | 77.10 / 91.52 / 92.49 | identical |
+| Fitness of all 73 LLM designs | Indian Pines / Pavia / Salinas | `records/llm_search` | identical to 4 decimals |
 
-Three details differ from the text of the thesis, or aren't stated in it:
+"Identical" means at the precision printed in the thesis. The bold values differ because of rounding in the last digit, not the method:
 
-- **HED runtime.** The thesis ran HED as an ONNX graph in OpenCV. Here the same network, weights and input run in PyTorch. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
-- **ABC.** Chapter 6 says the ABC was written in C. Here it's compiled with Numba, so no C compiler is needed.
-- **Linear SVM in region growing.** It stops after 200,000 iterations (`LINEAR_SVM_ITERATIONS` in `harness.py`), because some DoE settings may not finish otherwise.
+- **ABC on Pavia University, K = 9.** The original ABC was compiled C. Its result changes with how the compiler rounds one operation (mean Kapur 30.2414 or 30.2484, thesis 30.2495). This code equals the second build.
+- **ILS-HED on Pavia University.** The thesis ran HED through OpenCV and this code uses PyTorch. The edge maps differ by at most 0.000004, which reorders a few almost equal configurations and so changes where some runs stop. The reported configuration is the same. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
 
-The designs LLM-S1 and LLM-S3 and the archive of the three searches (`llm_search_records.zip`) aren't in this repository.
+Not compared yet: Botswana (the scene wasn't available), the watershed searches on Pavia University, MRG-ASVM with its feature selection, the four DoE plans of region growing, GAABC, and ILSABC beyond K = 3 on Indian Pines (OA 51.85, identical).
 
 ## Layout
 
@@ -114,6 +118,7 @@ The designs LLM-S1 and LLM-S3 and the archive of the three searches (`llm_search
 configs/                    scenes, protocol, one file per paradigm, reference values
 data/                       scenes and HED weights (not committed)
 docs/                       thesis results, notes on the HED pipelines
+records/llm_search/         prompts, replies, designs and scores of the three LLM searches
 src/hsi_ad/
   data/                     loading, PCA and derived images, splits
   classify.py, regions.py   pixel SVM, connected regions, majority vote
