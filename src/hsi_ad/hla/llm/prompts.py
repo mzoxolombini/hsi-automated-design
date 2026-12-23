@@ -65,11 +65,12 @@ Scene sizes: {sizes}.
 OPERATORS = {
     "E1": "## Operator E1 (explore): below is the current population. Write a design whose core idea differs from "
           "all of them.",
-    "E2": "## Operator E2 (combine): below are two parents. Write one design that merges their strongest parts.",
+    "E2": "## Operator E2 (combine): below are two parents. Write a design that merges the strongest parts of both, "
+          "guided by where each scores well or badly.",
     "M1": "## Operator M1 (refine): below is one parent. Change its structure to fix the weakest point shown in its "
           "feedback.",
-    "M2": "## Operator M2 (tune): below is one parent. Change only the values in PARAMS and CLASSIFIER; keep every "
-          "other line as it is.",
+    "M2": "## Operator M2 (tune): below is one parent. Change only PARAMS and CLASSIFIER; keep the code otherwise "
+          "identical.",
 }
 
 

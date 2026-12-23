@@ -1,0 +1,294 @@
+You are an expert in hyperspectral image analysis and in the design of segmentation algorithms. You improve a region-growing segmentation and classification pipeline for hyperspectral images. Reply with a single complete Python file and nothing else.
+
+## Task
+The starting point is MRG, a modified region-growing method transferred from MRI. Designs are scored by the fitness below.
+
+## Design contract. Reply with ONE complete Python file that defines:
+- DESCRIPTION: one sentence describing the idea of the design
+- PARAMS: dict holding every number the design uses
+- CLASSIFIER: dict {"kernel": "linear" or "rbf", "C": float, "gamma": float or "scale" or "<k>*scale"}
+  ("scale" is 1/d for d standardised features). The harness standardises the region features and trains an SVM.
+- segment(ctx, params) -> H x W region map. RULE (enforced by the harness): segment must RETURN the region map
+  produced by a call to ctx.grow(...), unchanged. You may choose what to grow on (space), the growth unit
+  (pixels or superpixels you build), the seed_value image, the orientation map and all thresholds, but you must
+  keep all four parts of the growth rule: use_orientation must stay True, distances are always to the seed, and
+  growth stays inside the grid cells (grid >= 2). Any post-processing of the map (merging, relabelling,
+  splitting) is not allowed. A design that breaks this rule scores 0.
+- region_features(ctx, regions, rows, params) -> len(rows) x d float array: one feature vector for each region id
+  in `rows` (regions is the relabelled map with ids 0..n-1; rows are the regions that hold labelled pixels).
+The harness gives each pixel the label that the SVM predicts for its region.
+
+## Building blocks (ctx.lib, module rglib; numpy, scipy, scikit-image, scikit-learn and numba may also be imported):
+- ctx.grow(space, units=None, T_I=0.04, T_O=10.0, grid=3, nbins=256, seed_value=None, orient=None, use_orientation=True)
+    The MRG growth rule. Its four parts: (i) seeds are taken in order of histogram frequency of seed_value
+    (nbins bins, computed per grid cell; ties in raster order); (ii) a candidate joins a region only if the RMS
+    distance between its value in `space` and the value of the region's SEED is at most T_I; (iii) and only if its
+    orientation is within T_O degrees of the seed's orientation; (iv) regions grow only inside the cells of a grid x grid partition.
+    space: H x W or H x W x d array. units: None (pixels) or an H x W map of superpixel labels 0..n-1, in which
+    case the rule is applied to superpixels (their mean value, their circular-mean orientation, the cell of their
+    centroid). seed_value: H x W scalar image used for the histogram (default: first channel of space).
+    orient: H x W orientation in degrees (default: orientation of seed_value). Returns an H x W region map.
+- ctx.lib.superpixels(img, n_segments=None, size=None, compactness=0.1, sigma=0.0) -> H x W SLIC labels 0..n-1
+- ctx.lib.orientation(img) -> H x W gradient direction in degrees
+- ctx.lib.region_mean(regions, X), ctx.lib.region_std(regions, X) -> n_regions x d (X is H x W or H x W x d)
+- ctx.lib.region_size(regions) -> n_regions
+- ctx.lib.region_adjacency(regions) -> (indptr, neighbours) CSR of touching regions (8-neighbourhood)
+- ctx.lib.neighbour_mean(regions, feats) -> mean of the features of each region's touching regions
+- ctx.lib.glcm88(regions, img, rows=None, levels=8) -> 88 GLCM features of img inside each requested region
+Data in ctx (unlabelled only; labels are never visible to a design):
+- ctx.V: H x W value channel of the HSV image formed by the first three principal components (scaled to [0, 1])
+- ctx.pcs: H x W x 10 first ten principal components, standardised
+- ctx.bands: H x W x B all spectral bands, standardised
+- ctx.orientation: H x W gradient direction of ctx.V in degrees
+- ctx.H, ctx.W; ctx.rng: a seeded numpy Generator
+
+## Fitness (maximised, 0 to 100), computed on four scenes (Indian Pines, Pavia University, Salinas Valley,
+Botswana) and averaged. On each scene, 10% of the labelled pixels of each class form a training split; the rest
+is never used during the search. Inside the training split: a stratified 75/25 pixel split gives OA_val and
+macro F1 mF1_val (the SVM is trained on the regions that hold the 75% pixels, each region taking the majority
+label of those pixels); and a random 25% of the design's regions that hold training pixels are held out whole
+and predicted by an SVM trained on the other regions, giving OA_grp. F = (OA_val + OA_grp + 100*mF1_val) / 3.
+Small regions let a test pixel share a region with training pixels; OA_grp measures how well regions the
+classifier has not seen are classified. Runtime limit: 300 s per scene (the process is stopped at 600 s).
+Scene sizes: Indian Pines 145x145 (200 bands), Pavia University 610x340 (103), Salinas 512x217 (204),
+Botswana 1476x256 (145).
+
+## Operator E1 (explore): below is the current population. Write a design whose core idea differs from all of them.
+
+### Population member 1 (fitness 95.10)
+Feedback per scene:
+  IP: F=84.36 OA_val=90.04 OA_grp=74.81 mF1_val=0.882 regions=1744 mean_size=12.1px train_purity=99.5% time=1s
+  PU: F=98.52 OA_val=98.97 OA_grp=98.44 mF1_val=0.981 regions=13696 mean_size=15.1px train_purity=100.0% time=2s
+  SA: F=97.91 OA_val=98.45 OA_grp=96.45 mF1_val=0.988 regions=4178 mean_size=26.6px train_purity=99.9% time=2s
+  BO: F=99.59 OA_val=100.00 OA_grp=98.78 mF1_val=1.000 regions=29047 mean_size=13.0px train_purity=100.0% time=4s
+Code:
+```python
+import numpy as np
+
+DESCRIPTION = "Superpixel MRG: SLIC superpixels on the leading principal components are grown seed-referenced in 10-PC space (histogram-frequency seeds on V, loose orientation test, 2x2 grid) to form larger spectrally pure regions, described by mean spectrum, PC mean/std, neighbour context and log size, classified by an RBF SVM."
+
+PARAMS = {
+    "sp_size": 12,          # target superpixel size in pixels
+    "sp_compactness": 0.1,
+    "sp_sigma": 0.5,
+    "sp_pcs": 5,            # number of PCs used to build superpixels
+    "T_I": 0.35,            # RMS distance threshold in standardised 10-PC space
+    "T_O": 60.0,            # orientation tolerance (degrees)
+    "grid": 2,
+    "nbins": 64,
+    "pc_weight": 1.0,
+}
+
+CLASSIFIER = {"kernel": "rbf", "C": 100.0, "gamma": "scale"}
+
+LABELING = "region"
+
+
+def segment(ctx, params):
+    lib = ctx.lib
+    k = int(params["sp_pcs"])
+    units = lib.superpixels(ctx.pcs[..., :k], size=int(params["sp_size"]),
+                            compactness=params["sp_compactness"], sigma=params["sp_sigma"])
+    space = ctx.pcs * params["pc_weight"]
+    return ctx.grow(space, units=units, T_I=params["T_I"], T_O=params["T_O"],
+                    grid=int(params["grid"]), nbins=int(params["nbins"]),
+                    seed_value=ctx.V, orient=ctx.orientation, use_orientation=True)
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    rows = np.asarray(rows)
+    mean_bands = lib.region_mean(regions, ctx.bands)
+    mean_pcs = lib.region_mean(regions, ctx.pcs)
+    std_pcs = lib.region_std(regions, ctx.pcs)
+    nb_pcs = lib.neighbour_mean(regions, mean_pcs)
+    size = np.log1p(np.asarray(lib.region_size(regions), dtype=float)).reshape(-1, 1)
+    feats = np.hstack([mean_bands[rows], mean_pcs[rows], std_pcs[rows],
+                       nb_pcs[rows], size[rows]])
+    return np.nan_to_num(feats.astype(float))
+
+```
+
+### Population member 2 (fitness 93.28)
+Feedback per scene:
+  IP: F=82.73 OA_val=84.67 OA_grp=76.23 mF1_val=0.873 regions=3740 mean_size=5.6px train_purity=99.8% time=1s
+  PU: F=96.66 OA_val=97.19 OA_grp=97.29 mF1_val=0.955 regions=34634 mean_size=6.0px train_purity=100.0% time=3s
+  SA: F=96.46 OA_val=96.31 OA_grp=95.51 mF1_val=0.975 regions=19457 mean_size=5.7px train_purity=100.0% time=3s
+  BO: F=97.26 OA_val=97.53 OA_grp=96.34 mF1_val=0.979 regions=62703 mean_size=6.0px train_purity=100.0% time=4s
+Code:
+```python
+import numpy as np
+
+DESCRIPTION = "Spectral-superpixel MRG: build small compact SLIC superpixels on the leading principal components, then run seed-referenced MRG growth over those superpixels in a 5-PC spectral space, and describe each region by its PC mean/std, its neighbourhood PC context and its mean spectrum for an RBF SVM."
+
+PARAMS = {
+    "sp_pcs": 3,            # PCs used to build superpixels
+    "sp_size": 6,           # target superpixel size in pixels
+    "sp_compactness": 0.5,
+    "sp_sigma": 0.0,
+    "grow_pcs": 5,          # PCs forming the growth space
+    "T_I": 0.35,            # RMS distance threshold in standardised-PC units
+    "T_O": 10.0,
+    "grid": 3,
+    "nbins": 256,
+    "ctx_weight": 1.0,      # scale of neighbourhood-context features
+}
+
+CLASSIFIER = {"kernel": "rbf", "C": 100.0, "gamma": "scale"}
+
+LABELING = "region"
+
+
+def segment(ctx, params):
+    lib = ctx.lib
+    k_sp = int(params["sp_pcs"])
+    k_g = int(params["grow_pcs"])
+    sp_img = np.ascontiguousarray(ctx.pcs[:, :, :k_sp], dtype=np.float64)
+    units = lib.superpixels(sp_img, size=int(params["sp_size"]),
+                            compactness=float(params["sp_compactness"]),
+                            sigma=float(params["sp_sigma"]))
+    space = np.ascontiguousarray(ctx.pcs[:, :, :k_g], dtype=np.float64)
+    return ctx.grow(space, units=units, T_I=float(params["T_I"]), T_O=float(params["T_O"]),
+                    grid=int(params["grid"]), nbins=int(params["nbins"]),
+                    seed_value=ctx.V, orient=ctx.orientation, use_orientation=True)
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    rows = np.asarray(rows)
+    pc_mean = np.asarray(lib.region_mean(regions, ctx.pcs), dtype=np.float64)
+    pc_std = np.asarray(lib.region_std(regions, ctx.pcs), dtype=np.float64)
+    pc_std = np.nan_to_num(pc_std)
+    ctx_mean = np.asarray(lib.neighbour_mean(regions, pc_mean), dtype=np.float64)
+    ctx_mean = np.nan_to_num(ctx_mean)
+    band_mean = np.asarray(lib.region_mean(regions, ctx.bands), dtype=np.float64)
+    size = np.asarray(lib.region_size(regions), dtype=np.float64).reshape(-1, 1)
+    feats = np.hstack([
+        pc_mean[rows],
+        pc_std[rows],
+        float(params["ctx_weight"]) * ctx_mean[rows],
+        band_mean[rows],
+        np.log1p(size[rows]),
+    ])
+    return np.nan_to_num(feats)
+
+```
+
+### Population member 3 (fitness 92.55)
+Feedback per scene:
+  IP: F=83.32 OA_val=89.27 OA_grp=73.11 mF1_val=0.876 regions=1427 mean_size=14.7px train_purity=98.9% time=1s
+  PU: F=97.23 OA_val=98.13 OA_grp=96.36 mF1_val=0.972 regions=10543 mean_size=19.7px train_purity=99.8% time=2s
+  SA: F=97.69 OA_val=98.82 OA_grp=95.77 mF1_val=0.985 regions=4390 mean_size=25.3px train_purity=99.9% time=2s
+  BO: F=91.96 OA_val=96.30 OA_grp=84.52 mF1_val=0.951 regions=23243 mean_size=16.3px train_purity=100.0% time=4s
+Code:
+```python
+import numpy as np
+
+DESCRIPTION = "Spectral-superpixel MRG: grow SLIC superpixels built on the leading principal components, using an RMS distance in a multi-component PCA space to the seed superpixel, seeds from the first-PC histogram and orientation of the first PC, then describe each region by its own spectral statistics plus the mean spectrum of its touching regions for an RBF SVM."
+
+PARAMS = {
+    "n_pc_slic": 5,          # principal components used to build superpixels
+    "sp_size": 8,            # target superpixel size in pixels
+    "compactness": 0.1,      # SLIC compactness on [0,1]-scaled components
+    "sigma": 0.0,            # SLIC smoothing
+    "n_pc_grow": 6,          # principal components forming the growth space
+    "T_I": 0.08,             # RMS distance threshold to the seed (scaled space)
+    "T_O": 40.0,             # orientation tolerance in degrees
+    "grid": 3,               # grid x grid partition
+    "nbins": 64,             # histogram bins for seed ordering
+    "clip_lo": 1.0,          # lower percentile for robust scaling
+    "clip_hi": 99.0,         # upper percentile for robust scaling
+    "size_log_eps": 1.0,     # offset inside log of region size
+}
+
+CLASSIFIER = {"kernel": "rbf", "C": 100.0, "gamma": "scale"}
+
+
+def _scale01(X, lo, hi):
+    X = np.asarray(X, dtype=np.float64)
+    if X.ndim == 2:
+        X = X[:, :, None]
+    out = np.empty_like(X)
+    for c in range(X.shape[2]):
+        ch = X[:, :, c]
+        a, b = np.percentile(ch, lo), np.percentile(ch, hi)
+        if b - a < 1e-12:
+            out[:, :, c] = 0.0
+        else:
+            out[:, :, c] = np.clip((ch - a) / (b - a), 0.0, 1.0)
+    return out
+
+
+def segment(ctx, params):
+    lib = ctx.lib
+    k_s = int(params["n_pc_slic"])
+    k_g = int(params["n_pc_grow"])
+    pcs = ctx.pcs
+    slic_img = _scale01(pcs[:, :, :k_s], params["clip_lo"], params["clip_hi"])
+    units = lib.superpixels(slic_img, size=int(params["sp_size"]),
+                            compactness=float(params["compactness"]),
+                            sigma=float(params["sigma"]))
+    space = _scale01(pcs[:, :, :k_g], params["clip_lo"], params["clip_hi"])
+    seed_value = space[:, :, 0]
+    orient = lib.orientation(seed_value)
+    return ctx.grow(space, units=units, T_I=float(params["T_I"]), T_O=float(params["T_O"]),
+                    grid=int(params["grid"]), nbins=int(params["nbins"]),
+                    seed_value=seed_value, orient=orient, use_orientation=True)
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    rows = np.asarray(rows)
+    pc_mean = lib.region_mean(regions, ctx.pcs)
+    pc_std = lib.region_std(regions, ctx.pcs)
+    band_mean = lib.region_mean(regions, ctx.bands)
+    nb_mean = lib.neighbour_mean(regions, pc_mean)
+    size = np.asarray(lib.region_size(regions), dtype=np.float64)
+    logsize = np.log(size + float(params["size_log_eps"]))[:, None]
+    feats = np.hstack([
+        band_mean[rows],
+        pc_mean[rows],
+        pc_std[rows],
+        nb_mean[rows],
+        (pc_mean - nb_mean)[rows],
+        logsize[rows],
+    ])
+    return np.nan_to_num(feats.astype(np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+
+```
+
+### Population member 4 (fitness 85.14)
+Feedback per scene:
+  IP: F=72.67 OA_val=71.26 OA_grp=70.82 mF1_val=0.759 regions=14634 mean_size=1.4px train_purity=100.0% time=1s
+  PU: F=90.33 OA_val=90.83 OA_grp=90.54 mF1_val=0.896 regions=126247 mean_size=1.6px train_purity=100.0% time=3s
+  SA: F=93.78 OA_val=93.58 OA_grp=91.50 mF1_val=0.963 regions=65942 mean_size=1.7px train_purity=100.0% time=4s
+  BO: F=83.77 OA_val=83.95 OA_grp=87.95 mF1_val=0.794 regions=260772 mean_size=1.4px train_purity=100.0% time=5s
+Code:
+```python
+DESCRIPTION = "Baseline MRG: pixel-by-pixel seed-referenced region growing on the V channel with histogram-frequency seeds, an orientation test and a 3x3 grid; regions described by 88 GLCM features and the mean spectrum; linear SVM."
+
+PARAMS = {"T_I": 0.04, "T_O": 10.0, "grid": 3, "nbins": 256, "features": "GLCM+M"}
+
+CLASSIFIER = {"kernel": "linear", "C": 1.0}
+
+LABELING = "region"
+
+
+def segment(ctx, params):
+    return ctx.grow(ctx.V, units=None, T_I=params["T_I"], T_O=params["T_O"], grid=params["grid"],
+                    nbins=params["nbins"], seed_value=ctx.V, orient=ctx.orientation)
+
+
+def region_features(ctx, regions, rows, params):
+    lib = ctx.lib
+    parts = []
+    fs = params["features"]
+    if "GLCM" in fs:
+        parts.append(lib.glcm88(regions, ctx.V, rows=rows))
+    if "M" in fs.split("+"):
+        parts.append(lib.region_mean(regions, ctx.bands)[rows])
+    if "S" in fs.split("+"):
+        parts.append(lib.region_std(regions, ctx.pcs)[rows])
+    return __import__("numpy").hstack(parts)
+
+```

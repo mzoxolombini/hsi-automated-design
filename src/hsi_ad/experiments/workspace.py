@@ -33,7 +33,7 @@ class Workspace:
         path = self.shared / "seeds.json"
         if not path.exists():
             m = seeding.master(self.protocol["master_seed"])
-            save_json(path, {"master_seed": m, "splits": seeding.draw_seeds(m, self.protocol["splits"]["test_runs"])})
+            save_json(path, {"master_seed": m, "splits": seeding.split_seeds(m, self.protocol["splits"]["test_runs"])})
         return load_json(path)
 
     @cached_property
@@ -52,7 +52,7 @@ class Workspace:
         path = self.shared / "svm.json"
         if not path.exists():
             c = self.protocol["svm"]
-            C, gamma = classify.tune_svm(self.prepared.features, self.gt, self.splits[0].train, c,
+            C, gamma = classify.tune_svm(self.prepared.features, self.gt, self.splits[0].order, c,
                                          self.dataset in c["halving"])
             save_json(path, {"C": C, "gamma": gamma})
         return load_json(path)
@@ -62,7 +62,7 @@ class Workspace:
         """SVM labels of all pixels, one map per split."""
         path = self.shared / "pixel_labels.npz"
         if not path.exists():
-            maps = [classify.pixel_labels(self.prepared.features, self.gt, s.train, self.svm["C"], self.svm["gamma"])
+            maps = [classify.pixel_labels(self.prepared.features, self.gt, s.order, self.svm["C"], self.svm["gamma"])
                     for s in self.splits]
             np.savez_compressed(path, labels=np.stack(maps).astype(np.uint8))
         return np.load(path)["labels"].astype(np.int64)

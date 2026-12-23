@@ -22,6 +22,11 @@ def master(seed: Optional[int]) -> int:
     return clock_seed() if seed is None else int(seed)
 
 
+def split_seeds(master_seed: int, n: int) -> List[int]:
+    """The seeds of the test splits. Master seed 20261213 gives the 30 splits of the thesis."""
+    return [int(s) for s in np.random.default_rng(master_seed).integers(0, 2 ** 31 - 1, n)]
+
+
 def draw_seeds(master_seed: int, n: int, stream: int = 0) -> List[int]:
     """``n`` seeds from one master seed; ``stream`` separates independent uses of it."""
     rng = np.random.default_rng([master_seed, stream])

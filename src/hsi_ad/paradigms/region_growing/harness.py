@@ -15,6 +15,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 from sklearn.exceptions import ConvergenceWarning
+from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 from ...data.splits import inner_split
@@ -110,8 +111,7 @@ def region_majority(region_rows: np.ndarray, labels: np.ndarray):
 def fit_predict(x: np.ndarray, rows: np.ndarray, y: np.ndarray, classifier, columns=None) -> np.ndarray:
     """Train on the given regions (features standardised on them) and label every row of ``x``."""
     x = x if columns is None else x[:, columns]
-    mu, sd = x[rows].mean(axis=0), x[rows].std(axis=0)
-    z = (x - mu) / np.where(sd > 1e-12, sd, 1.0)
+    z = StandardScaler().fit(x[rows]).transform(x)
     if len(np.unique(y)) == 1:
         return np.full(len(z), y[0])
     with warnings.catch_warnings():
