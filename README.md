@@ -63,7 +63,7 @@ Two steps are slow on two cores. Tuning thresholding with 30 runs per HLA takes 
 
 ### The two versions of Chapter 9
 
-`edge_detection` is the method in the current thesis text: any combination of the four detectors (7,000 configurations), scored by the edge loss. `edge_pool` is a proposed revision that uses the method of the paper *Hyper-Heuristic Enhancement of Holistically-Nested Edge Detection*: one detector from a pool of 98, scored by the F-score on pairs of labelled pixels. Its results so far, without Botswana, are in [`docs/edge_pool.md`](docs/edge_pool.md).
+`edge_detection` is the method in the current thesis text: any combination of the four detectors (7,000 configurations), scored by the edge loss. `edge_pool` is a proposed revision that uses the method of the paper *Hyper-Heuristic Enhancement of Holistically-Nested Edge Detection*: one detector from a pool of 98, scored by the F-score on pairs of labelled pixels. Its results are in [`docs/edge_pool.md`](docs/edge_pool.md).
 
 ### The LLM search
 
