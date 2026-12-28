@@ -1,6 +1,8 @@
 # Which HED pipeline produced the results of Chapter 9
 
-HED weights only work with the input scaling they were trained with. The code has two pipelines, set by `hed.pipeline` in `configs/edge_detection.yaml`.
+This check was made on the earlier version of Chapter 9 (`edge_detection`), where HED means the network without a classical detector. The current version (`edge_pool`) uses the same `caffe` pipeline and weights.
+
+HED weights only work with the input scaling they were trained with. The code has two pipelines, set by `hed.pipeline` in `configs/edge_pool.yaml` and `configs/edge_detection.yaml`.
 
 | | `caffe` (default) | `imagenet` |
 |---|---|---|

@@ -22,4 +22,4 @@ pip download hed-tensor==2.0.0 --no-deps -d /tmp/hed
 unzip -j /tmp/hed/hed_tensor-2.0.0-py3-none-any.whl 'hed_tensor/weights/*.h5' -d data/weights
 ```
 
-To use another checkpoint, change `hed.weights` in `configs/edge_detection.yaml` and read `docs/hed_pipelines.md` first.
+To use another checkpoint, change `hed.weights` in `configs/edge_pool.yaml` (and `configs/edge_detection.yaml` for the earlier version of Chapter 9) and read `docs/hed_pipelines.md` first.

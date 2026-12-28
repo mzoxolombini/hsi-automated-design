@@ -36,6 +36,19 @@ Overall accuracy (%), mean of 30 test runs. These numbers come from the chapters
 
 ## Edge detection (Chapter 9)
 
+| Scene | SVM, no regions | HED (Taguchi) | ILS-HED |
+|---|---|---|---|
+| Indian Pines | 74.52 | 86.99 | 88.16 + |
+| Pavia University | 85.54 | 88.72 | 88.65 |
+| Salinas | 89.27 | 92.71 | 93.33 + |
+| Botswana | 90.48 | 84.21 | 82.82 - |
+
+`+` and `-`: ILS-HED significantly better or worse than HED. More results are in [`edge_pool.md`](edge_pool.md).
+
+### Earlier version of Chapter 9
+
+The chapter first used another method (`edge_detection`), which is no longer in the thesis. There, HED means the network without a classical detector, and TG-HED is the Taguchi baseline.
+
 | Scene | SVM, no regions | HED | TG-HED (Taguchi) | ILS-HED |
 |---|---|---|---|---|
 | Indian Pines | 74.78 | 86.25 | 88.31 | 87.42 - |
@@ -44,8 +57,6 @@ Overall accuracy (%), mean of 30 test runs. These numbers come from the chapters
 | Botswana | 90.21 | 82.27 | 42.96 | 47.21 |
 
 `-`: ILS-HED significantly worse than TG-HED.
-
-A proposed revision of this chapter uses another method. Its results are in [`edge_pool.md`](edge_pool.md).
 
 ## Region growing (Chapter 10)
 

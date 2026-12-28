@@ -1,5 +1,5 @@
-"""Experiments of the revised Ch. 9: HED alone, TG-HED (Taguchi) and ILS-HED over a pool of 98
-classical detectors, with the F-score on pairs of labelled pixels as the objective."""
+"""Experiments of Ch. 9: HED (the Taguchi baseline) and ILS-HED. Both fuse the HED network with one
+of 98 classical detectors; the objective is the F-score on pairs of labelled pixels."""
 from __future__ import annotations
 
 import time
@@ -17,7 +17,7 @@ from ..paradigms.edge_detection import pool
 from ..regions import majority_vote
 from ..utils import ROOT, load_json, save_json
 
-METHODS = ("HED", "TG-HED", "ILS-HED")
+METHODS = ("HED", "ILS-HED")
 SIDE = 5
 
 
@@ -36,7 +36,7 @@ def _stack(ws, cfg) -> np.ndarray:
 
 
 def _columns(index, design):
-    return list(range(SIDE)) + ([] if design is None else [SIDE + index[tuple(design)]])
+    return list(range(SIDE)) + [SIDE + index[tuple(design)]]
 
 
 def tune(ws, cfg: Dict[str, Any]) -> None:
@@ -58,7 +58,6 @@ def tune(ws, cfg: Dict[str, Any]) -> None:
         return pool.f_score(model.predict_proba(xv[:, k])[:, 1], yv), time.process_time() - t0
 
     with threadpool_limits(1):
-        hed = evaluate(None)[0]
         F, seconds = np.array([evaluate(c) for c in designs]).T
     n = len(designs)
 
@@ -81,13 +80,12 @@ def tune(ws, cfg: Dict[str, Any]) -> None:
     scored = float(np.mean([r["scored"] for r in runs]))
     save_json(folder / "tuning.json", {
         "pairs": {"inner": [len(y), int(y.sum())], "validation": [len(yv), int(yv.sum())]},
-        "HED": {"design": None, "F": hed, "better_in_pool": int((F > hed).sum())},
-        "TG-HED": {**base, "family_sn": family, "trials": trials, "seconds": cost(r["design"] for r in trials),
-                   "p_random_better": random_beats(base["rank"] - 1, n, len(trials))},
+        "HED": {**base, "family_sn": family, "trials": trials, "seconds": cost(r["design"] for r in trials),
+                "p_random_better": random_beats(base["rank"] - 1, n, len(trials))},
         "ILS-HED": {**{k: best[k] for k in ("design", "F", "rank", "seed")}, "runs": runs, "scored": scored,
                     "hits": sum(r["rank"] == 1 for r in runs), "p_random_hit": random_beats(optima, n, round(scored))},
         "pool": {"configurations": designs, "F": F, "seconds": float(seconds.sum())}})
-    print(f"{ws.dataset}: F-score HED {hed:.4f}, TG-HED {base['F']:.4f} (rank {base['rank']}), "
+    print(f"{ws.dataset}: F-score HED {base['F']:.4f} (rank {base['rank']}), "
           f"ILS-HED {best['F']:.4f} (rank {best['rank']} of {n})", flush=True)
 
 

@@ -8,8 +8,7 @@ A meta-optimiser, the high-level algorithm (HLA), designs a classical segmentati
 |---|---|---|---|---|---|
 | Multilevel thresholding | 7 | ABC maximising Kapur's entropy | Taguchi L16 | ILS and GA | colony size, limit, cycles, step range |
 | Watershed transform | 8 | Marker-controlled watershed | Taguchi L16 | PSO and GA | smoothing, gradient, bands, marker depth, compactness, minimum area |
-| Edge detection | 9 | Fixed HED side outputs fused with classical detectors | Taguchi L16, and HED alone | ILS | which of Canny, Sobel, Laplacian and Gabor to add, and their settings |
-| Edge detection, pool (proposed revision) | 9 | Frozen HED side outputs fused with one classical detector | Taguchi L16, and HED alone | ILS | one configuration from a pool of 98 |
+| Edge detection | 9 | HED network, frozen, fused with one classical detector | Taguchi L16 | ILS | the detector and its settings, from a pool of 98 |
 | Region growing | 10 | MRG-ASVM | MRG-ASVM, and OFAT, grid search, Taguchi L25 and SMAC | LLM-driven evolutionary search | the code that forms and describes regions |
 
 ## Install
@@ -47,9 +46,8 @@ hsi-ad tune thresholding                # Taguchi baseline and 30 runs of each H
 hsi-ad test thresholding                # 30 test runs of the reported designs
 hsi-ad report thresholding              # tables and Wilcoxon tests
 
-hsi-ad tune watershed                   # the same three steps for watershed and edge_detection
-hsi-ad tune edge_detection
-hsi-ad tune edge_pool                   # proposed revision of Chapter 9
+hsi-ad tune watershed                   # the same three steps for watershed and edge_pool
+hsi-ad tune edge_pool                   # edge detection, Chapter 9
 
 hsi-ad tune region_growing              # GOA feature selection and the four DoE plans
 hsi-ad llm --search 1                   # one LLM search; the thesis ran three
@@ -63,7 +61,9 @@ Two steps are slow on two cores. Tuning thresholding with 30 runs per HLA takes 
 
 ### The two versions of Chapter 9
 
-`edge_detection` is the method in the current thesis text: any combination of the four detectors (7,000 configurations), scored by the edge loss. `edge_pool` is a proposed revision that uses the method of the paper *Hyper-Heuristic Enhancement of Holistically-Nested Edge Detection*: one detector from a pool of 98, scored by the F-score on pairs of labelled pixels. Its results are in [`docs/edge_pool.md`](docs/edge_pool.md).
+`edge_pool` is the method in the thesis. It follows the paper *Hyper-Heuristic Enhancement of Holistically-Nested Edge Detection*: one detector from a pool of 98, scored by the F-score on pairs of labelled pixels. It compares HED, the Taguchi baseline, with ILS-HED. Its results are in [`docs/edge_pool.md`](docs/edge_pool.md).
+
+`edge_detection` is the earlier version of the chapter, kept for reference: any combination of the four detectors (7,000 configurations), scored by the edge loss. There, HED means the network without a classical detector, and the Taguchi baseline is called TG-HED.
 
 ### The LLM search
 
@@ -83,7 +83,7 @@ The settings are in `configs/protocol.yaml` and follow Chapter 6.
 - **Block split:** region growing is also tested on 30 draws of whole blocks from a 16 x 16 grid.
 - **Classifier:** an RBF SVM on the PCs that explain 99% of the variance, followed by a majority vote in each region. Region growing classifies region features instead.
 - **Measures:** OA, AA and kappa, plus the objective of each paradigm, PSNR and MSE, and the search cost.
-- **Tests:** paired Wilcoxon signed-rank over the 30 runs with the Holm correction, and Mann-Whitney U between PSO-WS and GA-WS.
+- **Tests:** paired Wilcoxon signed-rank over the 30 runs with the Holm correction where a baseline or method is compared more than once (not in Chapters 8 and 9), and Mann-Whitney U between PSO-WS and GA-WS.
 - **Seeds:** each scene has a master seed drawn from the clock and stored in `results/shared/<scene>/seeds.json`. Set `master_seed` in the config to repeat a run.
 
 ## How closely it reproduces the thesis
@@ -102,8 +102,8 @@ Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana
 | LLM-MRG, OA on the block split | Indian Pines / Pavia / Salinas | 64.73 / 87.09 / 94.91 | 63.82 / 85.41 / 93.33 |
 | Baseline MRG, OA | Indian Pines / Salinas | 77.10 / 92.49 | 76.88 / 92.61 |
 | WS, OA | Indian Pines / Salinas | 75.85 / 76.13 | 76.72 / 76.40 |
-| HED alone, test edge loss | Indian Pines / Salinas | 1.0428 / 0.7074 | 1.0437 / 0.6912 |
-| HED alone, OA | Indian Pines / Salinas | 86.25 / 91.67 | 87.17 / 91.59 |
+| HED network alone, test edge loss (earlier Chapter 9) | Indian Pines / Salinas | 1.0428 / 0.7074 | 1.0437 / 0.6912 |
+| HED network alone, OA (earlier Chapter 9) | Indian Pines / Salinas | 86.25 / 91.67 | 87.17 / 91.59 |
 | ABC at K = 9, OA | Indian Pines | 76.37 | 76.82 |
 
 Three details differ from the text of the thesis, or aren't stated in it:
