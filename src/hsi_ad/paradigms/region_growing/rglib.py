@@ -167,36 +167,38 @@ def _cooccurrence(q, regions, row_of, n_rows, levels):
 
 
 def _haralick22(p: np.ndarray) -> np.ndarray:
-    """22 Haralick, Soh and Clausi measures of normalised matrices (..., L, L)."""
+    """22 Haralick, Soh and Clausi measures of normalised matrices (..., L, L); grey levels 0..L-1."""
     eps, n = 1e-12, p.shape[-1]
-    i, j = np.meshgrid(np.arange(1.0, n + 1), np.arange(1.0, n + 1), indexing="ij")
+    i, j = np.meshgrid(np.arange(float(n)), np.arange(float(n)), indexing="ij")
     d = np.abs(i - j)
 
     def total(f):
         return (p * f).sum((-1, -2))
 
     def entropy(q, axes=(-1,)):
-        return -(q * np.log(q + eps)).sum(axes)
+        return -(q * np.log(np.where(q > 0, q, 1.0))).sum(axes)
 
     px, py = p.sum(-1), p.sum(-2)
     mx, my = total(i), total(j)
     ci, cj = i - mx[..., None, None], j - my[..., None, None]
-    sd = np.sqrt(np.maximum(total(ci ** 2) * total(cj ** 2), 0)) + eps
-    ks, kd = np.arange(2, 2 * n + 1), np.arange(n)
+    sd = np.sqrt(total(ci ** 2)) * np.sqrt(total(cj ** 2))
+    ks, kd = np.arange(2.0 * n - 1), np.arange(float(n))
     psum = np.stack([total(i + j == k) for k in ks], -1)
     pdif = np.stack([total(d == k) for k in kd], -1)
     average, difference = (psum * ks).sum(-1), (pdif * kd).sum(-1)
-    h, hx, hy = entropy(p, (-1, -2)), entropy(px), entropy(py)
+    h, top = entropy(p, (-1, -2)), np.maximum(entropy(px), entropy(py))
     outer = px[..., :, None] * py[..., None, :]
-    h1, h2 = -(p * np.log(outer + eps)).sum((-1, -2)), entropy(outer, (-1, -2))
+    h1 = -(p * np.log(np.where(outer > 0, outer, 1.0))).sum((-1, -2))
+    h2 = entropy(outer, (-1, -2))
     return np.stack([
-        total(i * j), total(d ** 2), (total(i * j) - mx * my) / sd, total(ci * cj) / sd,
+        total(i * j), total(d ** 2), np.where(sd > eps, total(ci * cj) / np.where(sd > eps, sd, 1), 0),
         total((ci + cj) ** 4), total((ci + cj) ** 3), total(d), (p ** 2).sum((-1, -2)), h,
-        total(1 / (1 + d)), total(1 / (1 + d ** 2)), p.max((-1, -2)), total(ci ** 2), average,
+        total(1 / (1 + d)), p.max((-1, -2)), total(ci ** 2), average,
         (psum * (ks - average[..., None]) ** 2).sum(-1), entropy(psum),
         (pdif * (kd - difference[..., None]) ** 2).sum(-1), entropy(pdif),
-        (h - h1) / (np.maximum(hx, hy) + eps), np.sqrt(np.clip(1 - np.exp(-2 * (h2 - h)), 0, None)),
-        total(1 / (1 + d / n)), total(1 / (1 + (d / n) ** 2))], -1)
+        np.where(top > eps, (h - h1) / np.where(top > eps, top, 1), 0),
+        np.sqrt(np.maximum(0, 1 - np.exp(-2 * (h2 - h)))),
+        total(1 / (1 + d / n)), total(1 / (1 + d ** 2 / n ** 2)), total(1 / (1 + d ** 2)), difference], -1)
 
 
 def glcm88(regions: np.ndarray, img: np.ndarray, rows=None, levels: int = 8) -> np.ndarray:

@@ -37,8 +37,10 @@ def detect(family: str, setting: Any, image: np.ndarray) -> np.ndarray:
         sigma = lam / np.pi * np.sqrt(np.log(2) / 2) * (2 ** b + 1) / (2 ** b - 1)
         energy = 0.0
         for k in range(n):
-            even, odd = (cv2.filter2D(x, cv2.CV_64F, cv2.getGaborKernel((31, 31), sigma, k * np.pi / n, lam, 0.5, psi))
+            even, odd = (cv2.getGaborKernel((31, 31), sigma, k * np.pi / n, lam, 0.5, psi, ktype=cv2.CV_64F)
                          for psi in (0.0, np.pi / 2))
-            energy = np.maximum(energy, np.hypot(even, odd))
+            even = even - even.mean()                      # no response to a constant image
+            energy = np.maximum(energy, np.hypot(*(cv2.filter2D(x, -1, kernel, borderType=cv2.BORDER_REFLECT)
+                                                   for kernel in (even, odd))))
         return _scale(energy)
     raise ValueError(f"unknown detector {family!r}")

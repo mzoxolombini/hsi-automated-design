@@ -23,36 +23,41 @@ EPS = 1e-7
 
 @njit(cache=True)
 def _line_max(maps, a, b):
-    out = np.empty((len(a), maps.shape[2]))
+    out = np.empty((len(a), maps.shape[2]), np.float32)
     for i in range(len(a)):
         dy, dx = b[i, 0] - a[i, 0], b[i, 1] - a[i, 1]
         n = max(abs(dy), abs(dx))
-        for k in range(maps.shape[2]):
-            best = -1.0
-            for t in range(n + 1):
-                f = t / n if n else 0.0
-                y, x = int(np.floor(a[i, 0] + f * dy + 0.5)), int(np.floor(a[i, 1] + f * dx + 0.5))
-                best = max(best, maps[y, x, k])
-            out[i, k] = best
+        for t in range(n + 1):
+            f = t / max(n, 1)
+            y, x = int(np.rint(a[i, 0] + f * dy)), int(np.rint(a[i, 1] + f * dx))       # half to even
+            for k in range(maps.shape[2]):
+                if t == 0 or maps[y, x, k] > out[i, k]:
+                    out[i, k] = maps[y, x, k]
     return out
 
 
 def pairs(gt: np.ndarray, pixels: np.ndarray, distance: float = 15,
           involve: Optional[np.ndarray] = None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Pairs of ``pixels`` at most ``distance`` apart: end points a and b, and y = 1 for different
-    classes. With ``involve``, only pairs with at least one end in that mask."""
-    yx = np.argwhere(pixels)
+    classes. ``pixels`` is a mask or an array of flat indices, whose order decides which end of a pair
+    comes first. With ``involve``, a mask, only pairs with at least one end in it, first pixel first."""
+    flat = np.flatnonzero(pixels) if pixels.dtype == bool else np.asarray(pixels, np.int64)
+    yx = np.stack(np.divmod(flat, gt.shape[1]), axis=1)
     ij = cKDTree(yx).query_pairs(distance, output_type="ndarray")
-    a, b = yx[ij[:, 0]], yx[ij[:, 1]]
     if involve is not None:
-        keep = involve[a[:, 0], a[:, 1]] | involve[b[:, 0], b[:, 1]]
-        a, b = a[keep], b[keep]
+        inside = involve.ravel()[flat]
+        ij = ij[inside[ij[:, 0]] | inside[ij[:, 1]]]
+        ij = np.where((flat[ij[:, 0]] > flat[ij[:, 1]])[:, None], ij[:, ::-1], ij)
+        ij = ij[np.lexsort((flat[ij[:, 1]], flat[ij[:, 0]]))]
+    else:
+        ij = ij[np.lexsort((ij[:, 1], ij[:, 0]))]
+    a, b = yx[ij[:, 0]], yx[ij[:, 1]]
     return a, b, (gt[a[:, 0], a[:, 1]] != gt[b[:, 0], b[:, 1]]).astype(int)
 
 
 def describe(maps: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Largest value of every map on the straight line from a to b, end points included."""
-    return _line_max(np.ascontiguousarray(maps, np.float64), a.astype(np.int64), b.astype(np.int64))
+    return _line_max(np.ascontiguousarray(maps, np.float32), a.astype(np.int64), b.astype(np.int64))
 
 
 def fit_fusion(x: np.ndarray, y: np.ndarray, C: float = 1.0) -> LogisticRegression:
@@ -93,7 +98,7 @@ class EdgeMaps:
             start = len(maps)
             maps += [detect(family, o, pc1_u8) for o in options]
             self.index.append(start)
-        self.stack = np.stack(maps, axis=-1).astype(np.float64)
+        self.stack = np.stack(maps, axis=-1).astype(np.float16).astype(np.float32)   # stored in 16 bits
 
     def columns(self, design: Sequence[int]) -> List[int]:
         return list(range(self.n_side)) + [s + v - 1 for s, v in zip(self.index, design) if v > 0]

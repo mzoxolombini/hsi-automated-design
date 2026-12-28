@@ -18,7 +18,9 @@ from .data.preprocessing import standardise
 
 def tune_svm(features: np.ndarray, gt: np.ndarray, train: np.ndarray, cfg: Dict[str, Any], halving: bool,
              seed: int = 0) -> Tuple[float, float]:
-    x, y = standardise(features)[train], gt[train]
+    """``train`` holds flat pixel indices. Their order decides the folds, so pass ``Split.order``."""
+    z = standardise(features)
+    x, y = z.reshape(-1, z.shape[2])[train], gt.ravel()[train]
     lo, hi, step = cfg["C_exponents"]
     glo, ghi, gstep = cfg["gamma_exponents"]
     grid = {"C": [2.0 ** e for e in range(lo, hi + 1, step)], "gamma": [2.0 ** e for e in range(glo, ghi + 1, gstep)]}
@@ -34,5 +36,6 @@ def tune_svm(features: np.ndarray, gt: np.ndarray, train: np.ndarray, cfg: Dict[
 def pixel_labels(features: np.ndarray, gt: np.ndarray, train: np.ndarray, C: float, gamma: float) -> np.ndarray:
     """SVM label of every pixel of the scene."""
     z = standardise(features)
-    model = SVC(kernel="rbf", C=C, gamma=gamma, cache_size=500).fit(z[train], gt[train])
-    return model.predict(z.reshape(-1, z.shape[2])).reshape(gt.shape)
+    x = z.reshape(-1, z.shape[2])
+    model = SVC(kernel="rbf", C=C, gamma=gamma, cache_size=500).fit(x[train], gt.ravel()[train])
+    return model.predict(x).reshape(gt.shape)

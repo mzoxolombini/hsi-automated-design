@@ -10,7 +10,7 @@ import numpy as np
 from joblib import Parallel, delayed
 from threadpoolctl import threadpool_limits
 
-from ..data.splits import inner_split
+from ..data.splits import inner_order, inner_split
 from ..doe import l16, sn_smaller, taguchi
 from ..evaluation.metrics import accuracy
 from ..evaluation.stats import random_beats
@@ -19,6 +19,7 @@ from ..hla.search import selection_perturbation
 from ..paradigms import edge_detection as edge
 from ..paradigms.edge_detection.classical import settings_from_config
 from ..regions import majority_vote
+from ..seeding import edge_seeds
 from ..utils import ROOT, load_json, save_json
 
 METHODS = ("HED", "TG-HED", "ILS-HED")
@@ -57,8 +58,9 @@ def tune(ws, cfg: Dict[str, Any], jobs: int = -1) -> None:
         return
     maps, space, gt, f = _maps(ws, cfg), _space(cfg), ws.gt, cfg["fusion"]
     ds = ws.protocol["design_split"]
-    inner, val = inner_split(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])
-    a, b, y = edge.pairs(gt, inner, f["pair_distance"])
+    _, val = inner_split(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])
+    first = inner_order(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])[0]
+    a, b, y = edge.pairs(gt, first, f["pair_distance"])
     fit = edge.describe(maps.stack, a, b), y
     a, b, y = edge.pairs(gt, ws.design_mask, f["pair_distance"], involve=val)
     check = edge.describe(maps.stack, a, b), y
@@ -86,7 +88,7 @@ def tune(ws, cfg: Dict[str, Any], jobs: int = -1) -> None:
            "TG-HED": {**entry(tg), "effects": t.effects, "runs": t.runs,
                       "p_random_better": random_beats(rank(loss[index[tg]]) - 1, len(designs), len(t.runs))}}
     results = []
-    for seed in ws.rng_seeds(cfg["hla"]["runs"], 400):
+    for seed in edge_seeds(ws.dataset, cfg["hla"]["runs"], ws.seeds["master_seed"]):
         t0, charged = time.process_time(), {}
 
         def score(d, _rng):
@@ -120,11 +122,11 @@ def test(ws, cfg: Dict[str, Any]) -> None:
     for r, split in enumerate(ws.splits):
         labels, keep = ws.pixel_labels[r], split.test & ~ws.design_mask
         rows.append({"method": "SVM (pixels)", "run": r, **accuracy(gt[keep], labels[keep])})
-        a, b, y = edge.pairs(gt, split.train, f["pair_distance"])
+        a, b, y = edge.pairs(gt, split.order, f["pair_distance"])
         x = edge.describe(maps.stack, a, b)
-        idx = np.flatnonzero(keep)
+        idx = split.test_order[~ws.design_mask.ravel()[split.test_order]]
         sample = np.zeros(gt.size, bool)
-        sample[np.random.default_rng(r).choice(idx, round(f["test_pixel_share"] * len(idx)), replace=False)] = True
+        sample[np.random.default_rng(r).choice(idx, max(2, int(f["test_pixel_share"] * len(idx))), replace=False)] = True
         a, b, yt = edge.pairs(gt, sample.reshape(gt.shape), f["pair_distance"])
         xt = edge.describe(maps.stack, a, b)
         for m in METHODS:
