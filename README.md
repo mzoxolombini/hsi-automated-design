@@ -9,6 +9,7 @@ A meta-optimiser, the high-level algorithm (HLA), designs a classical segmentati
 | Multilevel thresholding | 7 | ABC maximising Kapur's entropy | Taguchi L16 | ILS and GA | colony size, limit, cycles, step range |
 | Watershed transform | 8 | Marker-controlled watershed | Taguchi L16 | PSO and GA | smoothing, gradient, bands, marker depth, compactness, minimum area |
 | Edge detection | 9 | Fixed HED side outputs fused with classical detectors | Taguchi L16, and HED alone | ILS | which of Canny, Sobel, Laplacian and Gabor to add, and their settings |
+| Edge detection, pool (proposed revision) | 9 | Frozen HED side outputs fused with one classical detector | Taguchi L16, and HED alone | ILS | one configuration from a pool of 98 |
 | Region growing | 10 | MRG-ASVM | MRG-ASVM, and OFAT, grid search, Taguchi L25 and SMAC | LLM-driven evolutionary search | the code that forms and describes regions |
 
 ## Install
@@ -48,6 +49,7 @@ hsi-ad report thresholding              # tables and Wilcoxon tests
 
 hsi-ad tune watershed                   # the same three steps for watershed and edge_detection
 hsi-ad tune edge_detection
+hsi-ad tune edge_pool                   # proposed revision of Chapter 9
 
 hsi-ad tune region_growing              # GOA feature selection and the four DoE plans
 hsi-ad llm --search 1                   # one LLM search; the thesis ran three
@@ -58,6 +60,10 @@ hsi-ad report region_growing
 Add `--dataset indian_pines` to run one scene. Results go to `results/`, and a step that has already finished isn't repeated.
 
 Two steps are slow on two cores. Tuning thresholding with 30 runs per HLA takes hours per scene, and scoring all 14,000 watershed designs takes from a few minutes (Indian Pines) to over an hour (Botswana).
+
+### The two versions of Chapter 9
+
+`edge_detection` is the method in the current thesis text: any combination of the four detectors (7,000 configurations), scored by the edge loss. `edge_pool` is a proposed revision that uses the method of the paper *Hyper-Heuristic Enhancement of Holistically-Nested Edge Detection*: one detector from a pool of 98, scored by the F-score on pairs of labelled pixels. Its results so far, without Botswana, are in [`docs/edge_pool.md`](docs/edge_pool.md).
 
 ### The LLM search
 
@@ -73,7 +79,7 @@ The settings are in `configs/protocol.yaml` and follow Chapter 6.
 
 - **Scenes:** Indian Pines, Pavia University, Salinas Valley and Botswana.
 - **Splits:** 30 random splits per scene, shared by all paradigms. Training takes 10% of every class, at least 10 pixels.
-- **Design split:** edge detection and region growing choose their designs on one extra split (seed 42). Its pixels are removed from their test sets.
+- **Design split:** edge detection (both versions) and region growing choose their designs on one extra split (seed 42). Its pixels are removed from their test sets.
 - **Block split:** region growing is also tested on 30 draws of whole blocks from a 16 x 16 grid.
 - **Classifier:** an RBF SVM on the PCs that explain 99% of the variance, followed by a majority vote in each region. Region growing classifies region features instead.
 - **Measures:** OA, AA and kappa, plus the objective of each paradigm, PSNR and MSE, and the search cost.

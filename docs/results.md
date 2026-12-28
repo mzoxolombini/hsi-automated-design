@@ -45,6 +45,8 @@ Overall accuracy (%), mean of 30 test runs. These numbers come from the chapters
 
 `-`: ILS-HED significantly worse than TG-HED.
 
+A proposed revision of this chapter uses another method. Its results are in [`edge_pool.md`](edge_pool.md).
+
 ## Region growing (Chapter 10)
 
 | Scene | Baseline MRG | MRG-ASVM | Best DoE (SMAC) | LLM-MRG |
