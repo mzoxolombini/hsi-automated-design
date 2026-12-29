@@ -9,7 +9,7 @@ from typing import Any, Dict
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from ..data.splits import inner_split
+from ..data.splits import inner_order, inner_split
 from ..evaluation.metrics import accuracy
 from ..evaluation.stats import random_beats
 from ..paradigms import edge_detection as edge
@@ -46,8 +46,9 @@ def tune(ws, cfg: Dict[str, Any]) -> None:
     gt, f, ds = ws.gt, cfg["fusion"], ws.protocol["design_split"]
     designs = pool.configurations(cfg["pool"])
     index, stack = {c: i for i, c in enumerate(designs)}, _stack(ws, cfg)
-    inner, val = inner_split(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])
-    a, b, y = edge.pairs(gt, inner, f["pair_distance"])
+    _, val = inner_split(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])
+    first = inner_order(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])[0]
+    a, b, y = edge.pairs(gt, first, f["pair_distance"])
     x = edge.describe(stack, a, b)
     a, b, yv = edge.pairs(gt, ws.design_mask, f["pair_distance"], involve=val)
     xv = edge.describe(stack, a, b)
@@ -97,10 +98,11 @@ def test(ws, cfg: Dict[str, Any]) -> None:
     for r, split in enumerate(ws.splits):
         labels, keep = ws.pixel_labels[r], split.test & ~ws.design_mask
         rows.append({"method": "SVM (pixels)", "run": r, **accuracy(gt[keep], labels[keep])})
-        a, b, y = edge.pairs(gt, split.train, f["pair_distance"])
+        a, b, y = edge.pairs(gt, split.order, f["pair_distance"])
         x = edge.describe(stack, a, b)
-        idx, sample = np.flatnonzero(keep), np.zeros(gt.size, bool)
-        sample[np.random.default_rng(r).choice(idx, round(f["test_pixel_share"] * len(idx)), replace=False)] = True
+        idx = split.test_order[~ws.design_mask.ravel()[split.test_order]]
+        sample = np.zeros(gt.size, bool)
+        sample[np.random.default_rng(r).choice(idx, max(2, int(f["test_pixel_share"] * len(idx))), replace=False)] = True
         a, b, yt = edge.pairs(gt, sample.reshape(gt.shape), f["pair_distance"])
         xt = edge.describe(stack, a, b)
         for m in METHODS:

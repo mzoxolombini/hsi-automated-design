@@ -38,12 +38,12 @@ Overall accuracy (%), mean of 30 test runs. These numbers come from the chapters
 
 | Scene | SVM, no regions | HED (Taguchi) | ILS-HED |
 |---|---|---|---|
-| Indian Pines | 74.52 | 86.99 | 88.16 + |
-| Pavia University | 85.54 | 88.72 | 88.65 |
-| Salinas | 89.27 | 92.71 | 93.33 + |
-| Botswana | 90.48 | 84.21 | 82.82 - |
+| Indian Pines | 74.78 | 86.28 | 87.42 + |
+| Pavia University | 86.08 | 89.45 | 89.56 |
+| Salinas | 89.19 | 92.32 | 92.31 |
+| Botswana | 90.21 | 58.34 | 74.82 + |
 
-`+` and `-`: ILS-HED significantly better or worse than HED. More results are in [`edge_pool.md`](edge_pool.md).
+`+`: ILS-HED significantly better than HED. The outcome on Salinas and Botswana depends on the splits. More results are in [`edge_pool.md`](edge_pool.md).
 
 ### Earlier version of Chapter 9
 

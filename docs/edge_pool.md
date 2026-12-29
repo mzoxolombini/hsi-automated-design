@@ -1,6 +1,6 @@
 # Edge detection in Chapter 9: a pool of 98 detectors
 
-Run on 28 December 2026 on all four scenes; the ILS was changed and run again on 29 December, and it reported the same configurations. This is the method of Chapter 9.
+Run on 29 December 2026 on all four scenes, with the 30 test splits and the design split of the thesis (master seed 20261213). This is the method of Chapter 9.
 
 One classical detector (48 Canny, 8 Sobel, 18 Laplacian or 24 Gabor configurations) is fused with the five side outputs of the frozen HED network by seven scalars. The scenes have no edge ground truth, so the objective is the F-score on pairs of labelled pixels, at the best single threshold.
 
@@ -12,28 +12,28 @@ Mean of 30 test runs. `+` and `-`: ILS-HED significantly better or worse than HE
 
 | Measure | Scene | SVM, no regions | HED (Taguchi) | ILS-HED | p |
 |---|---|---|---|---|---|
-| OA (%) | Indian Pines | 74.52 | 86.99 | 88.16 + | <0.001 |
-| | Pavia University | 85.54 | 88.72 | 88.65 | 0.570 |
-| | Salinas | 89.27 | 92.71 | 93.33 + | 0.006 |
-| | Botswana | 90.48 | 84.21 | 82.82 - | 0.031 |
-| F-score, test pairs | Indian Pines | | 0.696 | 0.767 + | <0.001 |
-| | Pavia University | | 0.677 | 0.692 + | <0.001 |
-| | Salinas | | 0.740 | 0.751 + | <0.001 |
-| | Botswana | | 0.793 | 0.834 + | <0.001 |
+| OA (%) | Indian Pines | 74.78 | 86.28 | 87.42 + | <0.001 |
+| | Pavia University | 86.08 | 89.45 | 89.56 | 0.730 |
+| | Salinas | 89.19 | 92.32 | 92.31 | 0.824 |
+| | Botswana | 90.21 | 58.34 | 74.82 + | <0.001 |
+| F-score, test pairs | Indian Pines | | 0.702 | 0.757 + | <0.001 |
+| | Pavia University | | 0.672 | 0.690 + | <0.001 |
+| | Salinas | | 0.736 | 0.743 + | <0.001 |
+| | Botswana | | 0.753 | 0.793 + | 0.002 |
 
 | Scene | HED (rank of 98) | ILS-HED, best of 30 runs (rank) | Runs that found the best |
 |---|---|---|---|
-| Indian Pines | Canny 1.5, 50, 200 (56) | Canny 1.0, 25, 150 (1) | 19 |
-| Pavia University | Sobel 3, 150 (8) | Gabor 4, 5, 1.0, 100 (1) | 16 |
-| Salinas | Canny 1.5, 50, 100 (3) | Canny 1.0, 50, 150 (1) | 21 |
-| Botswana | Sobel 3, 150 (21) | Sobel 5, 150 (1) | 21 |
+| Indian Pines | Canny 1.5, 50, 200 (89) | Canny 1.0, 75, 150 (1) | 24 |
+| Pavia University | Sobel 3, 150 (8) | Gabor 4, 5, 1.0, 100 (1) | 23 |
+| Salinas | Canny 1.5, 50, 100 (4) | Canny 1.0, 75, 150 (1) | 24 |
+| Botswana | Sobel 3, 100 (3) | Canny 1.0, 10, 100 (1) | 16 |
 
 ## What to know when reading them
 
-- One ILS run scores 42 to 51 different configurations on average. A random search of that size finds the best one with probability 0.43 to 0.52, and 53% to 70% of the ILS runs find it. The difference is significant only on Botswana (binomial test, p = 0.005). Scoring all 98 takes less than 10 seconds.
-- On Botswana, ILS-HED has the higher F-score but a significantly lower OA. Both detectors are 6 to 8 points of OA below the SVM without regions. Its labelled fields are small, and the vote gives them the class of the larger region around them. Only 30 validation pairs come from different classes, so its F-score is less certain.
-- The Taguchi baseline is weak on Indian Pines. Its best trial run ranked 3rd, but the combination of the best levels ranked 56th.
-- The splits are new, so they differ from those behind the other chapters.
+- The outcome depends on the splits. An earlier run with another design split and 30 other test splits gave ILS-HED minus HED = +1.17 (Indian Pines, significant), -0.06 (Pavia University), +0.62 (Salinas, significant) and -1.39 (Botswana, significant). Only Indian Pines and Pavia University had the same outcome in both.
+- On Botswana, both detectors are far below the SVM without regions, and their OA varies widely between runs (32.8 to 87.4 for HED, 58.9 to 89.0 for ILS-HED). Only 21 fitting and 10 validation pairs come from different classes.
+- On Indian Pines, the Taguchi combination ranks 89th, although its best trial run ranks near the top. Against that trial run, ILS-HED gains only 0.05 points (p = 0.984).
+- One ILS run scores 43 to 51 different configurations on average. A random search of that size finds the best one with probability 0.44 to 0.52, and 53% to 80% of the ILS runs find it. The difference is significant on all scenes except Botswana (binomial test). Scoring all 98 takes less than 10 seconds.
 
 ## Differences from the paper
 
@@ -45,11 +45,11 @@ Mean of 30 test runs. `+` and `-`: ILS-HED significantly better or worse than HE
 
 ## Repeating the run
 
-The master seeds were 318935 (Indian Pines), 724996 (Pavia University), 509254 (Salinas) and 772806 (Botswana). Set `master_seed` in `configs/protocol.yaml` to the seed of one scene, use an empty results folder, and run that scene:
+`master_seed` in `configs/protocol.yaml` is already the one of the thesis.
 
 ```bash
-hsi-ad prepare --dataset indian_pines
-hsi-ad tune edge_pool --dataset indian_pines
-hsi-ad test edge_pool --dataset indian_pines
+hsi-ad prepare
+hsi-ad tune edge_pool
+hsi-ad test edge_pool
 hsi-ad report edge_pool
 ```

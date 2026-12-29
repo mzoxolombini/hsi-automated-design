@@ -1,6 +1,6 @@
 # Protocol shared by the four paradigms (thesis Ch. 6).
 
-master_seed: null                 # null: drawn from the clock and recorded; set it to repeat an experiment
+master_seed: 20261213             # gives the 30 test splits of the thesis; null: drawn from the clock and recorded
 
 preprocessing:
   variance: 0.99                  # feature PCs: 25 / 4 / 3 / 4 on the four scenes
@@ -18,7 +18,7 @@ design_split:                     # edge detection and region growing only; remo
 svm:                              # pixel classifier of thresholding, watershed and edge detection
   kernel: rbf
   C_exponents: [-5, 15, 1]        # 2^-5 ... 2^15  (first, last, step)
-  gamma_exponents: [-15, 5, 2]    # 2^-15 ... 2^5
+  gamma_exponents: [-15, 5, 1]    # 2^-15 ... 2^5
   folds: 5                        # on the training pixels of the first split, once per scene
   halving: [pavia_university, salinas_valley]
 

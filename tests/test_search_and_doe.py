@@ -52,8 +52,10 @@ def test_perturbations(rng):
         d = SPACE.random(rng)
         p = jump_perturbation(SPACE, d, rng)
         steps = [abs(x - y) for x, y in zip(d, p)]
-        assert sum(s > 0 for s in steps) == 2
-        assert all(s == 0 or (2 <= s <= 4 if k < 2 else 3 <= s <= 8) for k, s in enumerate(steps))
+        assert sum(s > 0 for s in steps) <= 2                       # a jump may stop at the edge
+        for k, (s, new) in enumerate(zip(steps, p)):
+            lo, hi = (2, 4) if k < 2 else (3, 8)
+            assert s == 0 or lo <= s <= hi or (s < lo and new in (0, SPACE.sizes[k] - 1))
         q = selection_perturbation(SPACE, d, rng)
         assert sum(x != y for x, y in zip(d, q)) == 1
 
@@ -71,3 +73,24 @@ def test_doe_plans_use_25_evaluations():
         runs = plan(c["levels"], c["default"], evaluate)
         assert len(runs) == n and len(count) <= n
     assert max(runs, key=lambda r: r["fitness"])["config"]["kernel"] == "rbf_1"
+
+
+def test_the_abc_generator_is_xoshiro256():
+    """First outputs of xoshiro256** seeded by splitmix64(0), against a plain-integer version."""
+    from hsi_ad.paradigms.thresholding import _seeded, _uniform
+    mask, z, s = 2 ** 64 - 1, 0, []
+    for _ in range(4):
+        z = (z + 0x9E3779B97F4A7C15) & mask
+        y = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        y = ((y ^ (y >> 27)) * 0x94D049BB133111EB) & mask
+        s.append(y ^ (y >> 31))
+
+    def rotl(x, k):
+        return ((x << k) | (x >> (64 - k))) & mask
+
+    state = _seeded(np.uint64(0))
+    assert [int(v) for v in state] == s
+    for _ in range(5):
+        r, t = (rotl((s[1] * 5) & mask, 7) * 9) & mask, (s[1] << 17) & mask
+        s[2] ^= s[0]; s[3] ^= s[1]; s[1] ^= s[2]; s[0] ^= s[3]; s[2] ^= t; s[3] = rotl(s[3], 45)
+        assert _uniform(state) == (r >> 11) / 2 ** 53

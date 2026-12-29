@@ -86,12 +86,13 @@ class _Run:
 # iterated local search ----------------------------------------------------------------------------
 
 def jump_perturbation(space: DesignSpace, d: Design, rng: np.random.Generator, n_genes: int = 2) -> Design:
-    """``n_genes`` random genes each jump by an amount drawn from their ``jump`` range (Ch. 7)."""
+    """``n_genes`` random genes each jump up or down by an amount drawn from their ``jump`` range, and stop at
+    the first or last option (Ch. 7)."""
     out = list(d)
     for k in rng.choice(len(space), n_genes, replace=False):
         lo, hi = space.genes[k].jump
-        targets = [i for i in range(space.sizes[k]) if lo <= abs(i - d[k]) <= hi]
-        out[k] = int(rng.choice(targets))
+        jump = int(rng.integers(lo, hi + 1)) * (1 if rng.random() < 0.5 else -1)
+        out[k] = int(np.clip(d[k] + jump, 0, space.sizes[k] - 1))
     return tuple(out)
 
 
@@ -100,16 +101,22 @@ def selection_perturbation(space: DesignSpace, d: Design, rng: np.random.Generat
     (Ch. 9). Option 0 of every gene means that the component is absent."""
     absent = [k for k, v in enumerate(d) if v == 0]
     present = [k for k, v in enumerate(d) if v > 0]
-    move = rng.choice((["add"] if absent else []) + (["remove", "swap"] if present else []))
+    moves = (["add"] if absent else []) + (["remove", "swap"] if present else [])
+
+    def one(items):
+        return items[int(rng.integers(len(items)))]
+
+    move = one(moves)
     out = list(d)
     if move == "add":
-        k = int(rng.choice(absent))
+        k = one(absent)
         out[k] = int(rng.integers(1, space.sizes[k]))
     elif move == "remove":
-        out[int(rng.choice(present))] = 0
+        out[one(present)] = 0
     else:
-        k = int(rng.choice(present))
-        out[k] = int(rng.choice([v for v in range(1, space.sizes[k]) if v != d[k]]))
+        k = one(present)
+        others = [v for v in range(1, space.sizes[k]) if v != d[k]]
+        out[k] = one(others) if others else d[k]
     return tuple(out)
 
 
@@ -120,12 +127,13 @@ def _local_search(space: DesignSpace, run: _Run, d: Design) -> Design:
     while moved:
         moved = False
         for k in run.rng.permutation(len(space)):
-            for step in run.rng.permutation([-1, 1]):
+            now = run(d)
+            for step in ((-1, 1) if run.rng.random() < 0.5 else (1, -1)):
                 v = d[k] + int(step)
                 if not 0 <= v < space.sizes[k]:
                     continue
                 n = d[:k] + (v,) + d[k + 1:]
-                if run(n) < run(d):
+                if run(n) < now:
                     d, moved = n, True
                     break
     return d
@@ -159,7 +167,7 @@ def _mutate(space: DesignSpace, d: Sequence[int], rng: np.random.Generator, rate
         if g.gaussian is not None:
             out[k] = int(np.clip(np.round(out[k] + rng.normal(0, g.gaussian)), 0, n - 1))
         elif n > 1:
-            out[k] = int((out[k] + rng.integers(1, n)) % n)      # a different option, uniformly
+            out[k] = int(rng.choice([v for v in range(n) if v != out[k]]))      # a different option, uniformly
     return tuple(out)
 
 
@@ -203,10 +211,10 @@ def pso(space: DesignSpace, score: Callable, rng: np.random.Generator, particles
     run = _Run(score, None, rng)
     span = (space.sizes - 1).astype(float)
     x = rng.random((particles, len(space))) * span
-    v = rng.uniform(-1, 1, x.shape) * initial_velocity * span
+    v = rng.uniform(-initial_velocity, initial_velocity, x.shape) * span
 
     def design(p: np.ndarray) -> Design:
-        return tuple(int(i) for i in np.floor(p + 0.5))
+        return tuple(int(i) for i in np.rint(p))
 
     f = np.array([run(design(p))[0] for p in x])
     pbest, pf = x.copy(), f.copy()
