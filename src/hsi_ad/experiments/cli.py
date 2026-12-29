@@ -1,4 +1,4 @@
-"""Command line: ``hsi-ad check | prepare | tune | llm | test | report | demo``."""
+"""Command line: ``hsi-ad check | prepare | tune | llm | test | repeat | report | demo``."""
 from __future__ import annotations
 
 import argparse
@@ -33,6 +33,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--client", choices=["manual", "anthropic", "openai", "ollama"])
     p.add_argument("--model")
     add("test", "30 test runs of the reported designs", paradigm=True)
+    add("repeat", "edge_pool: repeat the design on 30 further design splits")
     add("report", "tables and statistical tests", paradigm=True, dataset=False)
     add("demo", "short run of every paradigm on a small synthetic scene", dataset=False)
     return ap
@@ -55,6 +56,11 @@ def main(argv=None) -> None:
     if a.cmd == "prepare":
         for ws in spaces:
             print(f"{ws.dataset}: master seed {ws.seeds['master_seed']}, SVM {ws.svm}, {len(ws.pixel_labels)} label maps")
+        return
+    if a.cmd == "repeat":
+        from .edge_pool import repeat
+        for ws in spaces:
+            repeat(ws, load_config("edge_pool"))
         return
     cfg = load_config("region_growing" if a.cmd == "llm" else a.paradigm)
     if a.cmd == "llm":

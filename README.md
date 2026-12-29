@@ -48,6 +48,7 @@ hsi-ad report thresholding              # tables and Wilcoxon tests
 
 hsi-ad tune watershed                   # the same three steps for watershed and edge_pool
 hsi-ad tune edge_pool                   # edge detection, Chapter 9
+hsi-ad repeat                           # Chapter 9: the design repeated on 30 further design splits
 
 hsi-ad tune region_growing              # GOA feature selection and the four DoE plans
 hsi-ad llm --search 1                   # one LLM search; the thesis ran three

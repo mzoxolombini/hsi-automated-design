@@ -76,3 +76,30 @@ def test_ils_ends_in_a_local_optimum():
     for seed in range(5):
         r = pool.ils(FAMILIES, _score, np.random.default_rng(seed), **CFG["hla"]["ils"])
         assert all(_score(n) <= r.score for n in pool.neighbours(FAMILIES, r.configuration))
+
+
+def test_scorer_never_fits_on_validation_pixels(scene, prepared):
+    """The design is repeated with other seeds: each split must be cut by its own seed."""
+    from hsi_ad.data.splits import design_split, inner_order
+    masks = [design_split(scene.gt, s) for s in (1001, 1002)]
+    assert not np.array_equal(*masks)
+    for mask, seed in zip(masks, (1001, 1002)):
+        inner, val = inner_order(scene.gt, mask, 7, 0.75, seed)
+        assert not set(inner) & set(val) and set(inner) | set(val) == set(np.flatnonzero(mask))
+
+
+def test_repeat_writes_one_row_per_design_split(scene, tmp_path, monkeypatch):
+    from hsi_ad.experiments.workspace import Workspace
+    from hsi_ad.utils import load_json
+    ws = Workspace("synthetic", out=tmp_path, scene=scene)
+    ws.__dict__["svm"] = {"C": 8.0, "gamma": 0.1}
+    ws.__dict__["splits"] = ws.splits[:2]
+    maps = [pool.detect(c, ws.prepared.pc1_u8) for c in pool.configurations(FAMILIES)]
+    side = [np.random.default_rng(i).random(scene.gt.shape) for i in range(5)]
+    monkeypatch.setattr(edge_pool, "_stack", lambda *_: np.stack(side + maps, axis=-1).astype(float))
+    edge_pool.repeat(ws, {**CFG, "hla": {**CFG["hla"], "runs": 2}, "repeat": {"design_splits": 2, "first_seed": 1001}})
+    rows = load_json(ws.folder("edge_pool") / "repeat.json")
+    assert [r["seed"] for r in rows] == [1001, 1002]
+    for r in rows:
+        assert r["ILS-HED"]["F"] > 0 and 0 <= r["ILS-HED"]["oa"] <= 100
+        assert r["Best trial"]["F"] >= 0 and tuple(r["HED"]["design"]) in pool.configurations(FAMILIES)

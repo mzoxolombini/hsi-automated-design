@@ -9,9 +9,9 @@ from typing import Any, Dict
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from ..data.splits import inner_order, inner_split
+from ..data.splits import design_split, inner_order
 from ..evaluation.metrics import accuracy
-from ..evaluation.stats import random_beats
+from ..evaluation.stats import paired_wilcoxon, random_beats
 from ..paradigms import edge_detection as edge
 from ..paradigms.edge_detection import pool
 from ..regions import majority_vote
@@ -39,27 +39,39 @@ def _columns(index, design):
     return list(range(SIDE)) + [SIDE + index[tuple(design)]]
 
 
+def _scorer(ws, cfg, stack, index, mask, seed):
+    """F-score of a design on one design split, and the labels of the fitting and validation pairs."""
+    gt, f, ds = ws.gt, cfg["fusion"], ws.protocol["design_split"]
+    inner, val = inner_order(gt, mask, ds["inner_seed"], ds["inner_fraction"], seed)
+    held = np.zeros(gt.size, bool)
+    held[val] = True
+    a, b, y = edge.pairs(gt, inner, f["pair_distance"])
+    x = edge.describe(stack, a, b)
+    a, b, yv = edge.pairs(gt, mask, f["pair_distance"], involve=held.reshape(gt.shape))
+    xv = edge.describe(stack, a, b)
+
+    def evaluate(design):
+        k = _columns(index, design)
+        model = edge.fit_fusion(x[:, k], y, f["C"])
+        return pool.f_score(model.predict_proba(xv[:, k])[:, 1], yv)
+
+    return evaluate, y, yv
+
+
 def tune(ws, cfg: Dict[str, Any]) -> None:
     folder = ws.folder("edge_pool")
     if (folder / "tuning.json").exists():
         return
-    gt, f, ds = ws.gt, cfg["fusion"], ws.protocol["design_split"]
     designs = pool.configurations(cfg["pool"])
     index, stack = {c: i for i, c in enumerate(designs)}, _stack(ws, cfg)
-    _, val = inner_split(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])
-    first = inner_order(gt, ws.design_mask, ds["inner_seed"], ds["inner_fraction"])[0]
-    a, b, y = edge.pairs(gt, first, f["pair_distance"])
-    x = edge.describe(stack, a, b)
-    a, b, yv = edge.pairs(gt, ws.design_mask, f["pair_distance"], involve=val)
-    xv = edge.describe(stack, a, b)
+    evaluate, y, yv = _scorer(ws, cfg, stack, index, ws.design_mask, ws.protocol["design_split"]["seed"])
 
-    def evaluate(design):
-        t0, k = time.process_time(), _columns(index, design)
-        model = edge.fit_fusion(x[:, k], y, f["C"])
-        return pool.f_score(model.predict_proba(xv[:, k])[:, 1], yv), time.process_time() - t0
+    def timed(design):
+        t0 = time.process_time()
+        return evaluate(design), time.process_time() - t0
 
     with threadpool_limits(1):
-        F, seconds = np.array([evaluate(c) for c in designs]).T
+        F, seconds = np.array([timed(c) for c in designs]).T
     n = len(designs)
 
     def score(c):
@@ -113,3 +125,54 @@ def test(ws, cfg: Dict[str, Any]) -> None:
             rows.append({"method": m, "run": r, "F": pool.f_score(model.predict_proba(xt[:, k])[:, 1], yt),
                          "regions": int(regions.max()) + 1, **accuracy(gt[keep], voted[keep])})
     save_json(ws.folder("edge_pool") / "test.json", rows)
+
+
+def repeat(ws, cfg: Dict[str, Any]) -> None:
+    """Repeat the design on further design splits (Ch. 9, Table "Overall accuracy over 30 design
+    splits"). On each one, the Taguchi plan and the ILS runs choose again, and the choices are tested
+    on the shared test splits without the pixels of that design split. ``Best trial`` is the best of
+    the 16 Taguchi trial runs."""
+    gt, f, c, stack = ws.gt, cfg["fusion"], ws.protocol["splits"], _stack(ws, cfg)
+    designs = pool.configurations(cfg["pool"])
+    index, seeds = {d: i for i, d in enumerate(designs)}, ws.rng_seeds(cfg["hla"]["runs"], 450)
+    labelled = np.flatnonzero(gt > 0)
+    truth, train, right, rows = gt.ravel()[labelled], [], {}, []
+    for split in ws.splits:
+        a, b, y = edge.pairs(gt, split.order, f["pair_distance"])
+        train.append((edge.describe(stack, a, b), y))
+    tested = np.array([s.test.ravel()[labelled] for s in ws.splits])
+
+    def correct(design):
+        """Which labelled pixels the design classifies correctly, per test split."""
+        if design not in right:
+            k, out = _columns(index, design), []
+            for (x, y), labels in zip(train, ws.pixel_labels):
+                regions = edge.catchment_basins(edge.fused_map(stack[..., k], edge.fit_fusion(x[:, k], y, f["C"])))
+                out.append(majority_vote(regions, labels).ravel()[labelled] == truth)
+            right[design] = np.array(out)
+        return right[design]
+
+    with threadpool_limits(1):
+        plain = np.array([m.ravel()[labelled] == truth for m in ws.pixel_labels])
+        for seed in range(cfg["repeat"]["first_seed"], cfg["repeat"]["first_seed"] + cfg["repeat"]["design_splits"]):
+            mask = design_split(gt, seed, c["train_fraction"], c["minimum_per_class"])
+            evaluate = _scorer(ws, cfg, stack, index, mask, seed)[0]
+            F = {d: evaluate(d) for d in designs}
+            hed, _, trials = pool.taguchi(cfg["pool"], lambda d: F[tuple(d)])
+            trial = max(trials, key=lambda r: r["F"])["design"]
+            ils = max((pool.ils(cfg["pool"], lambda d: F[tuple(d)], np.random.default_rng(q), **cfg["hla"]["ils"])
+                       for q in seeds), key=lambda r: r.score).configuration
+            keep = tested & ~mask.ravel()[labelled]
+            row = {"seed": seed, "SVM (pixels)": {"oa": float(np.mean(100 * (plain & keep).sum(1) / keep.sum(1)))}}
+            for name, d in (("HED", hed), ("Best trial", trial), ("ILS-HED", ils)):
+                d = tuple(d)
+                row[name] = {"design": list(d), "F": F[d],
+                             "oa": float(np.mean(100 * (correct(d) & keep).sum(1) / keep.sum(1)))}
+            rows.append(row)
+    save_json(ws.folder("edge_pool") / "repeat.json", rows)
+    oa = {m: np.array([r[m]["oa"] for r in rows]) for m in ("HED", "Best trial", "ILS-HED")}
+    for base in ("HED", "Best trial"):
+        d = oa["ILS-HED"] - oa[base]
+        print(f"{ws.dataset}: OA {base} {oa[base].mean():.2f}, ILS-HED {oa['ILS-HED'].mean():.2f}, difference "
+              f"{d.mean():+.2f} (p = {paired_wilcoxon(oa['ILS-HED'], oa[base], 'zsplit'):.4f}), better / worse / equal "
+              f"{(d > 1e-9).sum()} / {(d < -1e-9).sum()} / {(abs(d) <= 1e-9).sum()}", flush=True)

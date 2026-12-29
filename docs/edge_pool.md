@@ -26,7 +26,20 @@ Mean of 30 test runs. `+` and `-`: ILS-HED significantly better or worse than HE
 | Indian Pines | Canny 1.5, 50, 200 (89) | Canny 1.0, 75, 150 (1) | 24 |
 | Pavia University | Sobel 3, 150 (8) | Gabor 4, 5, 1.0, 100 (1) | 23 |
 | Salinas | Canny 1.5, 50, 100 (4) | Canny 1.0, 75, 150 (1) | 24 |
-| Botswana | Sobel 3, 100 (3) | Canny 1.0, 10, 100 (1) | 16 |
+| Botswana | Sobel 3, 100 (3, tied with 17 others) | Canny 1.0, 10, 100 (1) | 16 |
+
+## The design repeated on 30 further design splits
+
+The tables above rest on one design split (seed 42). `hsi-ad repeat` draws 30 more with seeds 1001 to 1030. On each one, the Taguchi plan and 30 ILS runs choose again, and the choices are tested on the same 30 test splits without the pixels of that design split. The OA (%) is averaged over the test splits, so there is one paired value per design split.
+
+| Scene | HED (SD) | ILS-HED (SD) | Difference | p | Better / worse / equal | Against the best trial run |
+|---|---|---|---|---|---|---|
+| Indian Pines | 86.88 (0.53) | 87.36 (0.40) | +0.48 | <0.001 | 23 / 5 / 2 | +0.15 (p = 0.021) |
+| Pavia University | 89.50 (0.08) | 89.54 (0.32) | +0.04 | 0.210 | 19 / 10 / 1 | +0.35 (p < 0.001) |
+| Salinas | 92.34 (0.03) | 92.73 (0.31) | +0.39 | <0.001 | 23 / 7 / 0 | +0.39 (p < 0.001) |
+| Botswana | 77.47 (9.44) | 77.12 (4.72) | -0.35 | 0.213 | 7 / 19 / 4 | +1.01 (p = 0.446) |
+
+ILS-HED is significantly better on Indian Pines and Salinas, by less than half a point. The gain of 16.48 points on Botswana in the first table came from its design split and does not hold on the others. The design splits overlap and come from the same scenes, so the p-values describe other draws of pixels, not new scenes. The conclusions of Chapter 9 rest on this table.
 
 ## What to know when reading them
 
@@ -52,4 +65,5 @@ hsi-ad prepare
 hsi-ad tune edge_pool
 hsi-ad test edge_pool
 hsi-ad report edge_pool
+hsi-ad repeat                           # the 30 further design splits
 ```
