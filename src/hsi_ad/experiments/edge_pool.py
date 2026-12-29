@@ -74,7 +74,8 @@ def tune(ws, cfg: Dict[str, Any]) -> None:
     base, runs = entry(tg), []
     for seed in ws.rng_seeds(cfg["hla"]["runs"], 450):
         r = pool.ils(cfg["pool"], score, np.random.default_rng(seed), **cfg["hla"]["ils"])
-        runs.append({"seed": seed, **entry(r.configuration), "scored": len(r.scored), "history": r.history,
+        runs.append({"seed": seed, **entry(r.configuration), "scored": len(r.scored),
+                     "iterations": len(r.history) - 1, "history": r.history,
                      "seconds": cost(r.scored)})
     best, optima = max(runs, key=lambda r: r["F"]), int((F > F.max() - 1e-12).sum())
     scored = float(np.mean([r["scored"] for r in runs]))

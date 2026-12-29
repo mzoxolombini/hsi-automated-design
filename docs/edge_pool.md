@@ -1,6 +1,6 @@
 # Edge detection in Chapter 9: a pool of 98 detectors
 
-Run on 28 December 2026 on all four scenes. This is the method of Chapter 9.
+Run on 28 December 2026 on all four scenes; the ILS was changed and run again on 29 December, and it reported the same configurations. This is the method of Chapter 9.
 
 One classical detector (48 Canny, 8 Sobel, 18 Laplacian or 24 Gabor configurations) is fused with the five side outputs of the frozen HED network by seven scalars. The scenes have no edge ground truth, so the objective is the F-score on pairs of labelled pixels, at the best single threshold.
 
@@ -23,14 +23,14 @@ Mean of 30 test runs. `+` and `-`: ILS-HED significantly better or worse than HE
 
 | Scene | HED (rank of 98) | ILS-HED, best of 30 runs (rank) | Runs that found the best |
 |---|---|---|---|
-| Indian Pines | Canny 1.5, 50, 200 (56) | Canny 1.0, 25, 150 (1) | 9 |
-| Pavia University | Sobel 3, 150 (8) | Gabor 4, 5, 1.0, 100 (1) | 17 |
-| Salinas | Canny 1.5, 50, 100 (3) | Canny 1.0, 50, 150 (1) | 5 |
-| Botswana | Sobel 3, 150 (21) | Sobel 5, 150 (1) | 25 |
+| Indian Pines | Canny 1.5, 50, 200 (56) | Canny 1.0, 25, 150 (1) | 19 |
+| Pavia University | Sobel 3, 150 (8) | Gabor 4, 5, 1.0, 100 (1) | 16 |
+| Salinas | Canny 1.5, 50, 100 (3) | Canny 1.0, 50, 150 (1) | 21 |
+| Botswana | Sobel 3, 150 (21) | Sobel 5, 150 (1) | 21 |
 
 ## What to know when reading them
 
-- One ILS run scores about 34 different configurations. A random search of that size finds the best one with probability 0.35, so a single run is more reliable than random search only on Pavia University and Botswana. Scoring all 98 takes less than 10 seconds.
+- One ILS run scores 42 to 51 different configurations on average. A random search of that size finds the best one with probability 0.43 to 0.52, and 53% to 70% of the ILS runs find it. The difference is significant only on Botswana (binomial test, p = 0.005). Scoring all 98 takes less than 10 seconds.
 - On Botswana, ILS-HED has the higher F-score but a significantly lower OA. Both detectors are 6 to 8 points of OA below the SVM without regions. Its labelled fields are small, and the vote gives them the class of the larger region around them. Only 30 validation pairs come from different classes, so its F-score is less certain.
 - The Taguchi baseline is weak on Indian Pines. Its best trial run ranked 3rd, but the combination of the best levels ranked 56th.
 - The splits are new, so they differ from those behind the other chapters.
@@ -39,6 +39,7 @@ Mean of 30 test runs. `+` and `-`: ILS-HED significantly better or worse than HE
 
 - The F-score is computed on pairs of pixels, not on edge maps.
 - The fusion is solved to convergence as a class-balanced logistic regression, not with 20 epochs of Adam.
+- The ILS has a local search over neighbouring configurations (one setting, one option up or down, first improvement), as in Chapter 7. In the paper, the local search is only the fit of the fusion. The perturbation changes two settings instead of one, ties are accepted, and a run stops after 10 iterations without improvement instead of after 50.
 - A Taguchi baseline was added.
 - The FM3 filter is left out, because no configuration in the pool can trigger it. The configuration predictor is left out too, because it needs many training images.
 

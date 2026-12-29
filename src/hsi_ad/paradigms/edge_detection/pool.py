@@ -1,4 +1,4 @@
-"""Revised Ch. 9: a pool of single classical detectors, the F-score on pairs, and its searches.
+"""Ch. 9: a pool of single classical detectors, the F-score on pairs, and its searches.
 
 A configuration is ``(family, *settings)``, for example ``("canny", 1.0, 25, 150)``. Its settings
 depend on the family, so the pool is not a product space and has its own ILS and Taguchi plan.
@@ -69,7 +69,7 @@ class PoolResult:
     configuration: Configuration
     score: float
     scored: List[Configuration]                          # different configurations, in the order scored
-    history: List[float] = field(default_factory=list)   # best score after every evaluation
+    history: List[float] = field(default_factory=list)   # score of the incumbent after every iteration
 
 
 def random_configuration(families: Families, rng: np.random.Generator, family: str | None = None) -> Configuration:
@@ -77,39 +77,58 @@ def random_configuration(families: Families, rng: np.random.Generator, family: s
     return (f, *(v[int(rng.integers(len(v)))] for v in families[f].values()))
 
 
+def neighbours(families: Families, c: Configuration) -> List[Configuration]:
+    """One setting moved one option up or down. The detector doesn't change."""
+    out = []
+    for k, options in enumerate(families[c[0]].values(), start=1):
+        i = options.index(c[k])
+        out += [(*c[:k], options[j], *c[k + 1:]) for j in (i - 1, i + 1) if 0 <= j < len(options)]
+    return out
+
+
 def perturb(families: Families, c: Configuration, rng: np.random.Generator, p_parameter: float = 0.7) -> Configuration:
-    """Parameter level: one setting takes another option. Family level: another detector with
+    """Parameter level: two settings take another option. Family level: another detector with
     random settings."""
     if rng.random() >= p_parameter:
         return random_configuration(families, rng, str(rng.choice([f for f in families if f != c[0]])))
     options, out = list(families[c[0]].values()), list(c)
-    k = int(rng.integers(len(options)))
-    others = [v for v in options[k] if v != c[k + 1]]
-    out[k + 1] = others[int(rng.integers(len(others)))]
+    for k in rng.choice(len(options), 2, replace=False):
+        others = [v for v in options[k] if v != c[k + 1]]
+        out[k + 1] = others[int(rng.integers(len(others)))]
     return tuple(out)
 
 
 def ils(families: Families, score: Callable[[Configuration], float], rng: np.random.Generator,
-        iterations: int = 50, stagnation: int = 10, p_parameter: float = 0.7) -> PoolResult:
-    """The local search is the fit of the fusion parameters, inside ``score``. A configuration is
-    accepted only if it is strictly better; after ``stagnation`` iterations without an improvement,
-    every perturbation is at the family level until the next one."""
-    best = random_configuration(families, rng)
-    value, stall, scored = score(best), 0, {best: None}
-    history = [value]
-    for _ in range(iterations):
-        if stall >= stagnation:
-            c = random_configuration(families, rng, str(rng.choice([f for f in families if f != best[0]])))
-        else:
-            c = perturb(families, best, rng, p_parameter)
-        s = score(c)
-        scored[c] = None
-        if s > value:
-            best, value, stall = c, s, 0
-        else:
-            stall += 1
-        history.append(value)
-    return PoolResult(best, value, list(scored), history)
+        patience: int = 10, p_parameter: float = 0.7) -> PoolResult:
+    """Local search over the neighbours with first improvement, as in Ch. 7. A new local optimum is
+    accepted if it is at least as good, and the run stops after ``patience`` iterations without an
+    improvement."""
+    scored: Dict[Configuration, float] = {}
+
+    def value(c):
+        if c not in scored:
+            scored[c] = score(c)
+        return scored[c]
+
+    def local_search(c):
+        while True:
+            around = neighbours(families, c)
+            for i in rng.permutation(len(around)):
+                if value(around[i]) > value(c):
+                    c = around[i]
+                    break
+            else:
+                return c
+
+    current = local_search(random_configuration(families, rng))
+    history, stall = [value(current)], 0
+    while stall < patience:
+        c = local_search(perturb(families, current, rng, p_parameter))
+        stall = 0 if value(c) > value(current) else stall + 1
+        if value(c) >= value(current):
+            current = c
+        history.append(value(current))
+    return PoolResult(current, value(current), list(scored), history)
 
 
 # Taguchi baseline ---------------------------------------------------------------------------------

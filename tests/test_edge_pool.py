@@ -41,13 +41,13 @@ def test_perturbation_levels(rng):
     c = ("canny", 1.0, 25, 150)
     for _ in range(50):
         p = pool.perturb(FAMILIES, c, rng, 1.0)
-        assert p[0] == "canny" and sum(a != b for a, b in zip(p, c)) == 1
+        assert p[0] == "canny" and sum(a != b for a, b in zip(p, c)) == 2
         assert pool.perturb(FAMILIES, c, rng, 0.0)[0] != "canny"
 
 
 def test_ils_is_repeatable_and_never_gets_worse():
     a, b = (pool.ils(FAMILIES, _score, np.random.default_rng(1), **CFG["hla"]["ils"]) for _ in range(2))
-    assert a == b and len(a.history) == CFG["hla"]["ils"]["iterations"] + 1
+    assert a == b and len(a.history) > CFG["hla"]["ils"]["patience"]
     assert all(x <= y for x, y in zip(a.history, a.history[1:])) and a.score == a.history[-1] == _score(a.configuration)
 
 
@@ -66,3 +66,13 @@ def test_report_has_one_uncorrected_comparison(rng):
     t = report.tests(d, "edge_pool", "none")
     assert len(t) == 4 and set(zip(t["a"], t["b"])) == {("HED", "ILS-HED")}
     assert np.allclose(t["p"], paired_wilcoxon(b, a, "zsplit"))
+
+
+def test_ils_ends_in_a_local_optimum():
+    c = ("canny", 0.5, 25, 150)
+    around = pool.neighbours(FAMILIES, c)
+    assert set(around) == {("canny", 1.0, 25, 150), ("canny", 0.5, 10, 150), ("canny", 0.5, 50, 150),
+                           ("canny", 0.5, 25, 100), ("canny", 0.5, 25, 200)}
+    for seed in range(5):
+        r = pool.ils(FAMILIES, _score, np.random.default_rng(seed), **CFG["hla"]["ils"])
+        assert all(_score(n) <= r.score for n in pool.neighbours(FAMILIES, r.configuration))
