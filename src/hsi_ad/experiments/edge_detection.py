@@ -1,4 +1,5 @@
-"""Experiments of Ch. 9: HED alone, TG-HED (Taguchi) and ILS-HED."""
+"""Experiments of the earlier version of Ch. 9: HED alone, TG-HED (Taguchi) and ILS-HED.
+The thesis now uses edge_pool."""
 from __future__ import annotations
 
 import itertools

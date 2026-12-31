@@ -12,7 +12,8 @@ from ..evaluation.stats import holm, mann_whitney, paired_wilcoxon
 from ..utils import load_json
 
 MEASURES = {"thresholding": ["kapur", "oa", "aa", "kappa", "psnr", "mse"], "watershed": ["oa", "aa", "kappa"],
-            "edge_detection": ["loss", "oa", "aa", "kappa"], "region_growing": ["oa"]}
+            "edge_detection": ["loss", "oa", "aa", "kappa"], "edge_pool": ["F", "oa", "aa", "kappa"],
+            "region_growing": ["oa"]}
 
 
 def load(out, paradigm: str) -> pd.DataFrame:
@@ -39,6 +40,8 @@ def _pairs(paradigm: str, methods: List[str], fitness=None):
         return list(combinations(["ABC", "ILSABC", "GAABC"], 2))
     if paradigm == "watershed":
         return [("WS", "PSO-WS"), ("WS", "GA-WS")]
+    if paradigm == "edge_pool":
+        return [("HED", "ILS-HED")]
     if paradigm == "edge_detection":
         return list(combinations(["HED", "TG-HED", "ILS-HED"], 2))
     rivals = ["MRG-ASVM", "Baseline MRG", fitness, "Baseline MRG, SVM of LLM-MRG"]
@@ -53,9 +56,10 @@ def best_doe(out) -> str | None:
 
 def tests(d: pd.DataFrame, paradigm: str, out) -> pd.DataFrame:
     """Paired Wilcoxon signed-rank tests over the shared runs. Holm within each dataset, level or
-    split, and measure; the watershed tests against WS are not corrected (Ch. 8)."""
+    split, and measure; the watershed tests against WS are not corrected (Ch. 8), and
+    edge_pool has a single comparison, so there is nothing to correct (Ch. 9)."""
     rows = []
-    zeros = "zsplit" if paradigm == "edge_detection" else "wilcox"
+    zeros = "zsplit" if paradigm in ("edge_detection", "edge_pool") else "wilcox"
     for key, g in d.groupby(_keys(paradigm), sort=False):
         for measure in MEASURES[paradigm]:
             table = g.pivot(index="run", columns="method", values=measure)

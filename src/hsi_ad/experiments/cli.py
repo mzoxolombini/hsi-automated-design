@@ -1,4 +1,4 @@
-"""Command line: ``hsi-ad check | prepare | tune | llm | test | report | demo``."""
+"""Command line: ``hsi-ad check | prepare | tune | llm | test | repeat | report | demo``."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ from pathlib import Path
 from ..data.datasets import DATASETS
 from ..utils import load_config
 
-PARADIGMS = ["thresholding", "watershed", "edge_detection", "region_growing"]
+PARADIGMS = ["thresholding", "watershed", "edge_detection", "edge_pool", "region_growing"]
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -33,6 +33,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--client", choices=["manual", "anthropic", "openai", "ollama"])
     p.add_argument("--model")
     add("test", "30 test runs of the reported designs", paradigm=True)
+    add("repeat", "edge_pool: repeat the design on 30 further design splits")
     add("report", "tables and statistical tests", paradigm=True, dataset=False)
     add("demo", "short run of every paradigm on a small synthetic scene", dataset=False)
     return ap
@@ -56,6 +57,11 @@ def main(argv=None) -> None:
         for ws in spaces:
             print(f"{ws.dataset}: master seed {ws.seeds['master_seed']}, SVM {ws.svm}, {len(ws.pixel_labels)} label maps")
         return
+    if a.cmd == "repeat":
+        from .edge_pool import repeat
+        for ws in spaces:
+            repeat(ws, load_config("edge_pool"))
+        return
     cfg = load_config("region_growing" if a.cmd == "llm" else a.paradigm)
     if a.cmd == "llm":
         from .region_growing import llm_search
@@ -72,8 +78,9 @@ def main(argv=None) -> None:
             for ws in spaces:
                 e.test(ws, cfg, Path(a.out))
     else:
-        from . import edge_detection, thresholding, watershed
-        e = {"thresholding": thresholding, "watershed": watershed, "edge_detection": edge_detection}[a.paradigm]
+        from . import edge_detection, edge_pool, thresholding, watershed
+        e = {"thresholding": thresholding, "watershed": watershed, "edge_detection": edge_detection,
+             "edge_pool": edge_pool}[a.paradigm]
         for ws in spaces:
             getattr(e, a.cmd)(ws, cfg)
 
