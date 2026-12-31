@@ -52,6 +52,7 @@ hsi-ad tune edge_detection
 hsi-ad tune region_growing              # GOA feature selection and the four DoE plans
 hsi-ad llm --search 1                   # one LLM search; the thesis ran three
 hsi-ad test region_growing
+hsi-ad controls                         # LLM-MRG without region growing, without coordinates
 hsi-ad report region_growing
 ```
 
@@ -111,7 +112,9 @@ Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana
 - **ILS-HED on Pavia University.** The thesis ran HED through OpenCV and this code uses PyTorch. The edge maps differ by at most 0.000004, which reorders a few almost equal configurations and so changes where some runs stop. The reported configuration is the same. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
 - **TG-HED on Salinas.** The mean OA is 93.4345 here, against 93.44 in the thesis. The configuration and the test edge loss are the same. The PyTorch edge maps are the likely cause, but this wasn't confirmed.
 
-Not compared yet: Botswana (the scene wasn't available), the watershed searches on Pavia University, MRG-ASVM with its feature selection, the four DoE plans of region growing, GAABC, and ILSABC beyond K = 3 on Indian Pines (OA 51.85, identical).
+Region growing was checked on all four scenes on 31 December 2026. `hsi-ad check` matches on Botswana too, and the OA of Baseline MRG, the best DoE design, LLM-S1, LLM-MRG and LLM-S3 is identical on both splits. So is the fitness of OFAT, grid search and Taguchi. Two parts don't repeat: SMAC finds another design in newer versions, and the feature selection of MRG-ASVM gives other subsets. See [`records/region_growing_tests/`](records/region_growing_tests/README.md).
+
+Not compared yet: the other paradigms on Botswana, the watershed searches on Pavia University, GAABC, and ILSABC beyond K = 3 on Indian Pines (OA 51.85, identical).
 
 ## Layout
 
@@ -120,6 +123,7 @@ configs/                    scenes, protocol, one file per paradigm, reference v
 data/                       scenes and HED weights (not committed)
 docs/                       thesis results, notes on the HED pipelines
 records/llm_search/         prompts, replies, designs and scores of the three LLM searches
+records/region_growing_tests/  every test run of Chapter 10 and its control experiments
 src/hsi_ad/
   data/                     loading, PCA and derived images, splits
   classify.py, regions.py   pixel SVM, connected regions, majority vote

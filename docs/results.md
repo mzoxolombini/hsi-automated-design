@@ -64,3 +64,20 @@ Block split:
 | Botswana | 81.30 | 81.32 | 80.85 | 81.25 |
 
 `+`: LLM-MRG significantly better than every method it was compared with.
+
+Baseline MRG with the SVM of LLM-MRG, block split: 53.76, 73.24, 78.42 and 74.18 on the four scenes. LLM-MRG is significantly better on all of them.
+
+Control experiments (`hsi-ad controls`), mean OA. `*`: significantly different from LLM-MRG, Holm over the three controls.
+
+| Split | Scene | LLM-MRG | No region growing | No coordinates | Nearest training pixel |
+|---|---|---|---|---|---|
+| Random | Indian Pines | 97.60 | 98.08 * | 97.23 * | 97.28 * |
+| Random | Pavia University | 99.83 | 99.91 * | 99.74 * | 98.90 * |
+| Random | Salinas | 99.92 | 99.94 * | 99.82 * | 99.80 * |
+| Random | Botswana | 99.49 | 99.78 * | 99.41 * | 99.11 * |
+| Block | Indian Pines | 64.73 | 64.31 | 62.47 * | 57.84 * |
+| Block | Pavia University | 87.09 | 86.76 | 87.19 | 58.99 * |
+| Block | Salinas | 94.91 | 94.76 | 89.96 * | 76.38 * |
+| Block | Botswana | 81.25 | 82.47 * | 82.31 * | 53.99 * |
+
+The same features are as accurate without region growing, so the gain of LLM-MRG comes from how it describes the pixels and their surroundings.
