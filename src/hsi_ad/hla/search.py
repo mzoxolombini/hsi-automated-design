@@ -1,4 +1,4 @@
-"""ILS, GA and PSO over a discrete design space (Ch. 7 to 9).
+"""ILS, GA and PSO over a discrete design space (Ch. 7 and 8; the ILS of Ch. 9 is in paradigms/edge_detection/pool.py).
 
 A design is a tuple of option indices, one per gene. ``score(design, rng)`` returns the objective,
 always minimised here (thresholding passes the negative Kapur entropy). ``cost(design)`` breaks
@@ -93,30 +93,6 @@ def jump_perturbation(space: DesignSpace, d: Design, rng: np.random.Generator, n
         lo, hi = space.genes[k].jump
         jump = int(rng.integers(lo, hi + 1)) * (1 if rng.random() < 0.5 else -1)
         out[k] = int(np.clip(d[k] + jump, 0, space.sizes[k] - 1))
-    return tuple(out)
-
-
-def selection_perturbation(space: DesignSpace, d: Design, rng: np.random.Generator) -> Design:
-    """Add, remove or swap one component, with equal probability among the moves that apply
-    (Ch. 9). Option 0 of every gene means that the component is absent."""
-    absent = [k for k, v in enumerate(d) if v == 0]
-    present = [k for k, v in enumerate(d) if v > 0]
-    moves = (["add"] if absent else []) + (["remove", "swap"] if present else [])
-
-    def one(items):
-        return items[int(rng.integers(len(items)))]
-
-    move = one(moves)
-    out = list(d)
-    if move == "add":
-        k = one(absent)
-        out[k] = int(rng.integers(1, space.sizes[k]))
-    elif move == "remove":
-        out[one(present)] = 0
-    else:
-        k = one(present)
-        others = [v for v in range(1, space.sizes[k]) if v != d[k]]
-        out[k] = one(others) if others else d[k]
     return tuple(out)
 
 

@@ -1,4 +1,4 @@
-"""Edge-based segmentation (Ch. 3 and 9): fixed HED side outputs fused with classical detectors.
+"""Edge-based segmentation (Ch. 3 and 9): fixed HED side outputs fused with a classical detector.
 
 The ground truth labels fields, not edges, so the fusion is learned from pairs of labelled pixels:
 a pair at most 15 pixels apart is labelled 1 if its pixels belong to different classes, and is
@@ -6,7 +6,7 @@ described by the largest value of every edge map along the line between them.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Optional, Tuple
 
 import numpy as np
 from numba import njit
@@ -17,8 +17,6 @@ from skimage.segmentation import watershed
 from sklearn.linear_model import LogisticRegression
 
 from ...regions import relabel
-
-EPS = 1e-7
 
 
 @njit(cache=True)
@@ -65,12 +63,6 @@ def fit_fusion(x: np.ndarray, y: np.ndarray, C: float = 1.0) -> LogisticRegressi
     return LogisticRegression(C=C, class_weight="balanced", max_iter=1000).fit(x, y)
 
 
-def edge_loss(p: np.ndarray, y: np.ndarray) -> float:
-    """Weighted binary cross-entropy on pairs, minimised."""
-    p, beta = np.clip(p, EPS, 1 - EPS), y.mean()
-    return float(-np.mean(y * np.log(p) / (beta + EPS) + (1 - y) * np.log(1 - p) / (1 - beta + EPS)))
-
-
 def fused_map(maps: np.ndarray, model: LogisticRegression) -> np.ndarray:
     return 1 / (1 + np.exp(-(maps @ model.coef_[0] + model.intercept_[0])))
 
@@ -82,23 +74,3 @@ def catchment_basins(fused: np.ndarray) -> np.ndarray:
     if marks.max() == 0:                              # a constant map is one region
         return np.zeros(e.shape, np.int64)
     return relabel(watershed(e, marks, connectivity=2))
-
-
-class EdgeMaps:
-    """The five HED side outputs and all classical maps of a scene, stacked once.
-
-    ``columns(design)`` gives the maps of a design (x0, x1, x2, x3): the side outputs are always
-    present, and gene value 0 leaves a detector out.
-    """
-
-    def __init__(self, side_outputs: Sequence[np.ndarray], pc1_u8: np.ndarray, settings: Dict[str, List[Any]]):
-        from .classical import detect
-        maps, self.n_side, self.index = list(side_outputs), len(side_outputs), []
-        for family, options in settings.items():
-            start = len(maps)
-            maps += [detect(family, o, pc1_u8) for o in options]
-            self.index.append(start)
-        self.stack = np.stack(maps, axis=-1).astype(np.float16).astype(np.float32)   # stored in 16 bits
-
-    def columns(self, design: Sequence[int]) -> List[int]:
-        return list(range(self.n_side)) + [s + v - 1 for s, v in zip(self.index, design) if v > 0]

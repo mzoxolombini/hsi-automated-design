@@ -1,6 +1,6 @@
 # Edge detection, Ch. 9: one classical detector from a pool of 98 is fused with the frozen
 # HED side outputs. Method of the paper "Hyper-Heuristic Enhancement of Holistically-Nested Edge
-# Detection", on the four scenes. The earlier version of the chapter is in edge_detection.yaml.
+# Detection", on the four scenes.
 hed:
   weights: data/weights/hed_bsds500.weights.h5
   pipeline: caffe                 # see docs/hed_pipelines.md

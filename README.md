@@ -61,11 +61,9 @@ Add `--dataset indian_pines` to run one scene. Results go to `results/`, and a s
 
 Two steps are slow on two cores. Tuning thresholding with 30 runs per HLA takes hours per scene, and scoring all 14,000 watershed designs takes from a few minutes (Indian Pines) to over an hour (Botswana).
 
-### The two versions of Chapter 9
+### Edge detection (Chapter 9)
 
-`edge_pool` is the method in the thesis. It follows the paper *Hyper-Heuristic Enhancement of Holistically-Nested Edge Detection*: one detector from a pool of 98, scored by the F-score on pairs of labelled pixels. It compares HED, the Taguchi baseline, with ILS-HED. Its results are in [`docs/edge_pool.md`](docs/edge_pool.md).
-
-`edge_detection` is the earlier version of the chapter, kept for reference: any combination of the four detectors (7,000 configurations), scored by the edge loss. There, HED means the network without a classical detector, and the Taguchi baseline is called TG-HED.
+The command is `edge_pool`. The method follows the paper *Hyper-Heuristic Enhancement of Holistically-Nested Edge Detection*: one detector from a pool of 98, scored by the F-score on pairs of labelled pixels. It compares HED, the Taguchi baseline, with ILS-HED. Its results are in [`docs/edge_pool.md`](docs/edge_pool.md).
 
 ### The LLM search
 
@@ -81,7 +79,7 @@ The settings are in `configs/protocol.yaml` and follow Chapter 6.
 
 - **Scenes:** Indian Pines, Pavia University, Salinas Valley and Botswana.
 - **Splits:** 30 random splits per scene, shared by all paradigms. Training takes 10% of every class, at least 10 pixels.
-- **Design split:** edge detection (both versions) and region growing choose their designs on one extra split (seed 42). Its pixels are removed from their test sets.
+- **Design split:** edge detection and region growing choose their designs on one extra split (seed 42). Its pixels are removed from their test sets.
 - **Block split:** region growing is also tested on 30 draws of whole blocks from a 16 x 16 grid.
 - **Classifier:** an RBF SVM on the PCs that explain 99% of the variance, followed by a majority vote in each region. Region growing classifies region features instead.
 - **Measures:** OA, AA and kappa, plus the objective of each paradigm, PSNR and MSE, and the search cost.
@@ -103,25 +101,18 @@ Checked in December 2026 on Indian Pines, Pavia University and Salinas. Botswana
 | WS, global score and regions | Indian Pines / Pavia / Salinas | 0.834538, 88 / 0.853260, 4,977 / 0.862343, 71 | identical |
 | PSO-WS, runs at the optimum and designs scored | Indian Pines / Salinas | 29, 292 / 7, 316 | identical |
 | GA-WS, the same | Indian Pines / Salinas | 30, 574 / 2, 801 | identical |
-| HED, TG-HED, ILS-HED, OA (earlier Chapter 9) | Indian Pines | 86.25 / 88.31 / 87.42 | identical |
-| | Pavia University | 89.26 / 87.93 / 87.96 | identical |
-| | Salinas | 91.67 / 93.44 / 92.57 | 91.67 / **93.43** / 92.57 |
-| HED, TG-HED, ILS-HED, test edge loss (earlier Chapter 9) | all three | Table "Mean edge loss on the test pairs" | identical |
-| ILS-HED, runs at the optimum (earlier Chapter 9) | Indian Pines / Pavia / Salinas | 24 / 21 / 6 | 24 / **16** / 6 |
 | LLM-MRG, OA | Indian Pines / Pavia / Salinas | 97.60 / 99.83 / 99.92 | identical |
 | LLM-MRG, OA on the block split | Indian Pines / Pavia / Salinas | 64.73 / 87.09 / 94.91 | identical |
 | Baseline MRG, OA | Indian Pines / Pavia / Salinas | 77.10 / 91.52 / 92.49 | identical |
 | Fitness of all 73 LLM designs | Indian Pines / Pavia / Salinas | `records/llm_search` | identical to 4 decimals |
 
-"Identical" means at the precision printed in the thesis. Three values, in bold, differ:
+"Identical" means at the precision printed in the thesis. One value, in bold, differs: ABC on Pavia University at K = 9. The original ABC was compiled C. Its result changes with how the compiler rounds one operation (mean Kapur 30.2414 or 30.2484, thesis 30.2495). This code equals the second build.
 
-- **ABC on Pavia University, K = 9.** The original ABC was compiled C. Its result changes with how the compiler rounds one operation (mean Kapur 30.2414 or 30.2484, thesis 30.2495). This code equals the second build.
-- **ILS-HED on Pavia University.** The thesis ran HED through OpenCV and this code uses PyTorch. The edge maps differ by at most 0.000004, which reorders a few almost equal configurations and so changes where some runs stop. The reported configuration is the same. See [`docs/hed_pipelines.md`](docs/hed_pipelines.md).
-- **TG-HED on Salinas.** The mean OA is 93.4345 here, against 93.44 in the thesis. The configuration and the test edge loss are the same. The PyTorch edge maps are the likely cause, but this wasn't confirmed.
+The results of Chapter 9 were produced with this code on all four scenes on 29 December 2026; see [`docs/edge_pool.md`](docs/edge_pool.md).
 
 Region growing was checked on all four scenes on 31 December 2026. `hsi-ad check` matches on Botswana too, and the OA of Baseline MRG, the best DoE design, LLM-S1, LLM-MRG and LLM-S3 is identical on both splits. So is the fitness of OFAT, grid search and Taguchi. Two parts don't repeat: SMAC finds another design in newer versions, and the feature selection of MRG-ASVM gives other subsets. See [`records/region_growing_tests/`](records/region_growing_tests/README.md).
 
-Not compared yet: the other paradigms on Botswana, the watershed searches on Pavia University, GAABC, and ILSABC beyond K = 3 on Indian Pines (OA 51.85, identical).
+Not compared yet: thresholding and the watershed transform on Botswana, the watershed searches on Pavia University, GAABC, and ILSABC beyond K = 3 on Indian Pines (OA 51.85, identical).
 
 ## Layout
 

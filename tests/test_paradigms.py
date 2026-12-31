@@ -9,9 +9,7 @@ from hsi_ad.evaluation.metrics import accuracy, purity
 from hsi_ad.paradigms import edge_detection as edge
 from hsi_ad.paradigms import thresholding as mlt
 from hsi_ad.paradigms import watershed as wst
-from hsi_ad.paradigms.edge_detection.classical import detect, settings_from_config
 from hsi_ad.regions import connected_regions, majority_vote, reconstruct
-from hsi_ad.utils import load_config
 
 
 # thresholding -------------------------------------------------------------------------------------
@@ -68,13 +66,6 @@ def test_global_score_limits(prepared):
 
 # edge detection -----------------------------------------------------------------------------------
 
-def test_detectors_are_scaled(prepared):
-    for family, options in settings_from_config(load_config("edge_detection")["detectors"]).items():
-        for o in (options[0], options[-1]):
-            m = detect(family, o, prepared.pc1_u8)
-            assert m.shape == prepared.pc1_u8.shape and m.min() >= 0 and m.max() <= 1
-
-
 def test_pairs_and_line_maximum():
     gt = np.zeros((1, 40), int)
     gt[0, [0, 10, 30]] = [1, 2, 1]
@@ -83,11 +74,6 @@ def test_pairs_and_line_maximum():
     m = np.zeros((1, 40, 2))
     m[0, 5, 0], m[0, 20, 1] = 0.8, 0.9
     assert np.allclose(edge.describe(m, a, b), [[0.8, 0.0]])
-
-
-def test_edge_loss_is_balanced():
-    y = np.array([1, 0, 0, 0])
-    assert np.isclose(edge.edge_loss(np.full(4, 0.5), y), 2 * np.log(2), atol=1e-5)
 
 
 def test_basins_cover_the_image(prepared):
