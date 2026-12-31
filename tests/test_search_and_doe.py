@@ -4,7 +4,7 @@ import pytest
 from hsi_ad.doe import l16, l25, sn_larger, sn_smaller, taguchi
 from hsi_ad.doe.plans import grid_search, ofat, taguchi_l25
 from hsi_ad.hla import DesignSpace, Gene, ga, ils, pso
-from hsi_ad.hla.search import jump_perturbation, selection_perturbation
+from hsi_ad.hla.search import jump_perturbation
 from hsi_ad.utils import load_config
 
 
@@ -56,8 +56,6 @@ def test_perturbations(rng):
         for k, (s, new) in enumerate(zip(steps, p)):
             lo, hi = (2, 4) if k < 2 else (3, 8)
             assert s == 0 or lo <= s <= hi or (s < lo and new in (0, SPACE.sizes[k] - 1))
-        q = selection_perturbation(SPACE, d, rng)
-        assert sum(x != y for x, y in zip(d, q)) == 1
 
 
 def test_doe_plans_use_25_evaluations():

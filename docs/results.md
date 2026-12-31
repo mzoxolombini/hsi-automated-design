@@ -47,19 +47,6 @@ The number of cycles isn't matched. The Taguchi DoE varied only the colony size 
 
 `+`: ILS-HED significantly better than HED. This table uses one design split. Over 30 further design splits, ILS-HED is significantly better on Indian Pines (+0.48) and Salinas (+0.39), and there is no significant difference on Pavia University (+0.04) and Botswana (-0.35). More results are in [`edge_pool.md`](edge_pool.md).
 
-### Earlier version of Chapter 9
-
-The chapter first used another method (`edge_detection`), which is no longer in the thesis. There, HED means the network without a classical detector, and TG-HED is the Taguchi baseline.
-
-| Scene | SVM, no regions | HED | TG-HED (Taguchi) | ILS-HED |
-|---|---|---|---|---|
-| Indian Pines | 74.78 | 86.25 | 88.31 | 87.42 - |
-| Pavia University | 86.08 | 89.26 | 87.93 | 87.96 |
-| Salinas | 89.19 | 91.67 | 93.44 | 92.57 |
-| Botswana | 90.21 | 82.27 | 42.96 | 47.21 |
-
-`-`: ILS-HED significantly worse than TG-HED.
-
 ## Region growing (Chapter 10)
 
 | Scene | Baseline MRG | MRG-ASVM | Best DoE (SMAC) | LLM-MRG |

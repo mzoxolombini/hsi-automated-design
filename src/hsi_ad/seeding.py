@@ -63,8 +63,3 @@ def watershed_seeds(dataset: str, runs: int, master_seed: int = THESIS_MASTER) -
     """Seeds of the PSO-WS runs, followed by those of the GA-WS runs."""
     return [int(s) for kid in _run_sequence(master_seed, 8, dataset).spawn(2)
             for s in np.random.default_rng(kid).integers(0, 2 ** 31 - 1, runs)]
-
-
-def edge_seeds(dataset: str, runs: int, master_seed: int = THESIS_MASTER) -> List[int]:
-    """Seeds of the ILS-HED runs."""
-    return [int(s) for s in np.random.default_rng(_run_sequence(master_seed, 9, dataset)).integers(0, 2 ** 31 - 1, runs)]

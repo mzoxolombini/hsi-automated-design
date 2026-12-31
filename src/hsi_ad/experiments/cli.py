@@ -8,7 +8,7 @@ from pathlib import Path
 from ..data.datasets import DATASETS
 from ..utils import load_config
 
-PARADIGMS = ["thresholding", "watershed", "edge_detection", "edge_pool", "region_growing"]
+PARADIGMS = ["thresholding", "watershed", "edge_pool", "region_growing"]
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -84,9 +84,8 @@ def main(argv=None) -> None:
             for ws in spaces:
                 e.test(ws, cfg, Path(a.out))
     else:
-        from . import edge_detection, edge_pool, thresholding, watershed
-        e = {"thresholding": thresholding, "watershed": watershed, "edge_detection": edge_detection,
-             "edge_pool": edge_pool}[a.paradigm]
+        from . import edge_pool, thresholding, watershed
+        e = {"thresholding": thresholding, "watershed": watershed, "edge_pool": edge_pool}[a.paradigm]
         for ws in spaces:
             getattr(e, a.cmd)(ws, cfg)
 

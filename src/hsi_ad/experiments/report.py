@@ -13,7 +13,7 @@ from ..utils import load_json
 from .region_growing import THESIS_SMAC
 
 MEASURES = {"thresholding": ["kapur", "oa", "aa", "kappa", "psnr", "mse"], "watershed": ["oa", "aa", "kappa"],
-            "edge_detection": ["loss", "oa", "aa", "kappa"], "edge_pool": ["F", "oa", "aa", "kappa"],
+            "edge_pool": ["F", "oa", "aa", "kappa"],
             "region_growing": ["oa"]}
 
 
@@ -47,8 +47,6 @@ def _pairs(paradigm: str, methods: List[str], fitness=None):
         return [("WS", "PSO-WS"), ("WS", "GA-WS")]
     if paradigm == "edge_pool":
         return [("HED", "ILS-HED")]
-    if paradigm == "edge_detection":
-        return list(combinations(["HED", "TG-HED", "ILS-HED"], 2))
     rivals = ["MRG-ASVM", "Baseline MRG", fitness, "Baseline MRG, SVM of LLM-MRG"]
     return [(r, "LLM-MRG") for r in rivals if r in methods and "LLM-MRG" in methods]
 
@@ -68,7 +66,7 @@ def tests(d: pd.DataFrame, paradigm: str, out) -> pd.DataFrame:
     split, and measure; the watershed tests against WS are not corrected (Ch. 8), and
     edge_pool has a single comparison, so there is nothing to correct (Ch. 9)."""
     rows = []
-    zeros = "zsplit" if paradigm in ("edge_detection", "edge_pool") else "wilcox"
+    zeros = "zsplit" if paradigm == "edge_pool" else "wilcox"
     for key, g in d.groupby(_keys(paradigm), sort=False):
         for measure in _measures(paradigm):
             table = g.pivot(index="run", columns="method", values=measure)
