@@ -32,6 +32,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--search", type=int, default=1, help="number of the search (1, 2, 3)")
     p.add_argument("--client", choices=["manual", "anthropic", "openai", "ollama"])
     p.add_argument("--model")
+    add("controls", "region growing: LLM-MRG without region growing, without coordinates, and the nearest training pixel")
     add("test", "30 test runs of the reported designs", paradigm=True)
     add("repeat", "edge_pool: repeat the design on 30 further design splits")
     add("report", "tables and statistical tests", paradigm=True, dataset=False)
@@ -50,6 +51,11 @@ def main(argv=None) -> None:
     from .workspace import Workspace
     names = DATASETS if a.dataset == "all" else [a.dataset]
     spaces = (Workspace(n, a.data_dir, a.out) for n in names)          # loaded one at a time
+    if a.cmd == "controls":
+        from .region_growing import controls
+        for ws in spaces:
+            controls(ws, load_config("region_growing"))
+        return
     if a.cmd == "check":
         from .check import check
         sys.exit(0 if all([check(ws) for ws in spaces]) else 1)

@@ -36,5 +36,7 @@ llm:
 test:
   designs: [llm_mrg]              # reported LLM designs; add the best designs of other searches by file name
   proposed: llm_mrg
+  # The SMAC design of the thesis (F = 91.26). SMAC3 2.4.1 finds another one (F = 90.21), so it's fixed here.
+  thesis_smac: { T_I: 0.10, T_O: 30, grid: 2, features: M, kernel: rbf_1, C: 1000 }
   block_grid: 16
   block_draws: 30

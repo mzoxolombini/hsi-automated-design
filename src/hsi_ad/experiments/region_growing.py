@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
+from scipy import ndimage as ndi
 
 from ..data.splits import block_split
 from ..doe.plans import PLANS
@@ -12,9 +13,11 @@ from ..hla.llm import evolve
 from ..hla.llm.clients import CLIENTS
 from ..paradigms.region_growing import harness as rg
 from ..paradigms.region_growing.goa import select_features
+from ..evaluation.metrics import accuracy
 from ..utils import load_json, save_json
 
 DESIGNS = Path(rg.__file__).parent / "designs"
+THESIS_SMAC = "DoE smac, thesis design"
 
 
 def source(name: str) -> str:
@@ -106,10 +109,14 @@ def llm_search(spaces: List, cfg: Dict[str, Any], out: Path, index: int, client=
     return best
 
 
+def _block_draws(ws, t: Dict[str, Any]) -> List:
+    return [block_split(ws.gt, s, t["block_grid"], ws.protocol["splits"]["train_fraction"]) for s in range(t["block_draws"])]
+
+
 def test(ws, cfg: Dict[str, Any], out: Path) -> None:
     """All designs on the 30 random splits and the 30 block draws."""
     t, rows = cfg["test"], []
-    blocks = [block_split(ws.gt, s, t["block_grid"], ws.protocol["splits"]["train_fraction"]) for s in range(t["block_draws"])]
+    blocks = _block_draws(ws, t)
     base = rg.load_design(source(cfg["baseline"]["design"]))
     proposed = rg.load_design(source(t["proposed"])).CLASSIFIER
 
@@ -139,7 +146,48 @@ def test(ws, cfg: Dict[str, Any], out: Path) -> None:
         if path.exists():
             params, clf = _doe_design(load_json(path)["best"]["config"])
             add(f"DoE {plan}", keep_features(rg.Segmented(base, rg.Context(ws.prepared, min_grid=1), params)), clf)
+    if t.get("thesis_smac"):
+        params, clf = _doe_design(t["thesis_smac"])
+        add(THESIS_SMAC, keep_features(rg.Segmented(base, rg.Context(ws.prepared, min_grid=1), params)), clf)
     for name in t["designs"]:
         label = "LLM-MRG" if name == t["proposed"] else Path(name).stem
         add(label, keep_features(rg.Segmented(rg.load_design(source(name)), rg.Context(ws.prepared))))
     save_json(ws.folder("region_growing") / "test.json", rows)
+
+
+def controls(ws, cfg: Dict[str, Any]) -> None:
+    """Where the accuracy of LLM-MRG comes from (Ch. 10, table of the control experiments).
+
+    * No region growing: every pixel is its own region, with the same features and SVM
+    * No coordinates: LLM-MRG without the repeated centroid coordinates
+    * Nearest training pixel: its label is copied, and the image isn't used
+    """
+    t = cfg["test"]
+    grown = rg.Segmented(rg.load_design(source("llm_mrg")), rg.Context(ws.prepared))
+    row_of, x = grown.features(ws.gt > 0)
+    # the last columns are (row, column) x coord_repeats and the region size
+    n, k = x.shape[1], 2 * grown.params["coord_repeats"]
+    no_coordinates = np.r_[0:n - 1 - k, n - 1]
+    pixels = np.arange(ws.gt.size).reshape(ws.gt.shape)
+    labelled = np.flatnonzero(ws.gt > 0)
+    alone = np.asarray(grown.module.region_features(grown.ctx, pixels, labelled, grown.params), float)
+    alone_row = -np.ones(ws.gt.size, np.int64)
+    alone_row[labelled] = np.arange(len(labelled))
+
+    def classify(regions, row, features, split, columns=None):
+        rows, y = rg.region_majority(row[regions[split.train]], ws.gt[split.train])
+        return rg.fit_predict(features, rows, y, grown.module.CLASSIFIER, columns)[row[regions[split.test & ~ws.design_mask]]]
+
+    out = []
+    for kind, splits in (("random", ws.splits), ("block", _block_draws(ws, t))):
+        for r, s in enumerate(splits):
+            test_px = s.test & ~ws.design_mask
+            i, j = ndi.distance_transform_cdt(~s.train, "chessboard", return_indices=True)[1]
+            labels = {"LLM-MRG": classify(grown.regions, row_of, x, s),
+                      "No region growing": classify(pixels, alone_row, alone, s),
+                      "No coordinates": classify(grown.regions, row_of, x, s, no_coordinates),
+                      "Nearest training pixel": ws.gt[i, j][test_px]}
+            out += [{"method": m, "split": kind, "run": r, **accuracy(ws.gt[test_px], p)} for m, p in labels.items()]
+        print(f"{ws.dataset} {kind}: " + ", ".join(
+            f"{m} {np.mean([q['oa'] for q in out if q['method'] == m and q['split'] == kind]):.2f}" for m in labels), flush=True)
+    save_json(ws.folder("region_growing") / "controls.json", out)

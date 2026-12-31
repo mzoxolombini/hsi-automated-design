@@ -101,3 +101,15 @@ def test_llm_search_budget_operators_and_restart(tmp_path):
 
 def test_code_extraction():
     assert prompts.extract_code("text\n```python\nx = 1\n```\n") == prompts.extract_code("x = 1") == "x = 1\n"
+
+
+def test_controls_and_their_report(tmp_path, scene):
+    from hsi_ad.experiments.region_growing import controls
+    from hsi_ad.experiments.report import control_tests
+    from hsi_ad.experiments.workspace import Workspace
+    protocol = load_config("protocol")
+    protocol["splits"]["test_runs"] = 6
+    ws = Workspace("synthetic", out=tmp_path, protocol=protocol, scene=scene)
+    controls(ws, {**CFG, "test": {**CFG["test"], "block_grid": 8, "block_draws": 6}})
+    t = control_tests(tmp_path)
+    assert len(t) == 6 and t["oa"].between(0, 100).all() and set(t["split"]) == {"random", "block"}

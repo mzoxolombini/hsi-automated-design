@@ -1,0 +1,1441 @@
+dataset,split,method,run,oa,aa,kappa,mf1
+indian_pines,random,Baseline MRG,0,76.790243,77.101979,0.734214,0.742058
+indian_pines,random,Baseline MRG,1,76.396766,73.533465,0.730117,0.717895
+indian_pines,random,Baseline MRG,2,77.543605,78.288008,0.743195,0.770061
+indian_pines,random,Baseline MRG,3,77.078543,73.624874,0.737906,0.739870
+indian_pines,random,Baseline MRG,4,77.178122,75.648207,0.738854,0.700965
+indian_pines,random,Baseline MRG,5,77.420133,75.486991,0.741973,0.749754
+indian_pines,random,Baseline MRG,6,77.020813,75.762869,0.736894,0.742418
+indian_pines,random,Baseline MRG,7,76.624319,74.008168,0.732654,0.718828
+indian_pines,random,Baseline MRG,8,77.053550,74.552960,0.738186,0.724198
+indian_pines,random,Baseline MRG,9,77.897281,77.998529,0.747264,0.746659
+indian_pines,random,Baseline MRG,10,77.063887,74.766808,0.737819,0.735090
+indian_pines,random,Baseline MRG,11,77.381959,73.511274,0.741375,0.717669
+indian_pines,random,Baseline MRG,12,75.350242,74.075951,0.717970,0.716286
+indian_pines,random,Baseline MRG,13,77.275474,76.808974,0.740225,0.726265
+indian_pines,random,Baseline MRG,14,77.140090,74.769800,0.738211,0.727849
+indian_pines,random,Baseline MRG,15,78.094433,78.074659,0.749329,0.753352
+indian_pines,random,Baseline MRG,16,78.414044,76.793876,0.753245,0.748280
+indian_pines,random,Baseline MRG,17,76.915628,75.847035,0.735636,0.738962
+indian_pines,random,Baseline MRG,18,76.824553,73.211607,0.734724,0.709335
+indian_pines,random,Baseline MRG,19,76.631223,73.724857,0.732814,0.731289
+indian_pines,random,Baseline MRG,20,78.325480,76.850609,0.752574,0.749927
+indian_pines,random,Baseline MRG,21,76.883085,77.830906,0.735755,0.761771
+indian_pines,random,Baseline MRG,22,76.684000,74.842565,0.734065,0.730321
+indian_pines,random,Baseline MRG,23,77.122841,74.132631,0.738282,0.703172
+indian_pines,random,Baseline MRG,24,77.005800,75.070939,0.736770,0.734256
+indian_pines,random,Baseline MRG,25,77.032102,73.787268,0.736721,0.723660
+indian_pines,random,Baseline MRG,26,76.960251,75.898821,0.736332,0.708205
+indian_pines,random,Baseline MRG,27,77.652889,79.039884,0.744165,0.728055
+indian_pines,random,Baseline MRG,28,77.013443,74.921504,0.736503,0.713003
+indian_pines,random,Baseline MRG,29,76.304637,74.408318,0.728019,0.705834
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",0,73.590146,69.502464,0.696559,0.694453
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",1,74.381561,68.290918,0.704858,0.680711
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",2,75.896318,74.073956,0.723105,0.740235
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",3,75.239017,66.561172,0.714390,0.695765
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",4,75.363020,72.492427,0.716239,0.682918
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",5,75.298373,71.376548,0.716786,0.724154
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",6,75.363020,72.193537,0.716589,0.711840
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",7,75.232910,69.363181,0.715513,0.689543
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",8,76.593167,73.224130,0.730614,0.724812
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",9,76.386707,72.876732,0.728588,0.723437
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",10,75.148503,69.747500,0.714390,0.706976
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",11,75.932858,70.669198,0.723471,0.708029
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",12,75.024155,70.091891,0.712604,0.702512
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",13,77.142512,73.392193,0.736823,0.739345
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",14,75.311781,72.428257,0.715719,0.719075
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",15,75.920783,73.579225,0.723055,0.709554
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",16,74.915254,70.738768,0.711506,0.692158
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",17,75.136182,70.378696,0.713617,0.699330
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",18,74.782504,69.084398,0.709082,0.691141
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",19,76.570807,72.748228,0.731012,0.734845
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",20,76.440739,73.400545,0.729391,0.734400
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",21,75.420143,73.921878,0.718017,0.737896
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",22,75.208610,71.509949,0.715061,0.718772
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",23,75.383500,71.180006,0.717235,0.697718
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",24,73.972934,71.151926,0.701109,0.711884
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",25,75.093882,69.860359,0.712898,0.711905
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",26,74.411018,71.219844,0.705448,0.685023
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",27,75.296108,71.454050,0.716225,0.708082
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",28,75.463243,71.823438,0.717412,0.704992
+indian_pines,random,"Baseline MRG, SVM of LLM-MRG",29,74.960649,71.532200,0.711545,0.691878
+indian_pines,random,"DoE smac, thesis design",0,86.752808,85.243454,0.848884,0.849244
+indian_pines,random,"DoE smac, thesis design",1,86.967540,85.748638,0.851346,0.796570
+indian_pines,random,"DoE smac, thesis design",2,87.609012,86.081365,0.858814,0.832699
+indian_pines,random,"DoE smac, thesis design",3,88.902336,87.530200,0.873375,0.871703
+indian_pines,random,"DoE smac, thesis design",4,86.834463,86.335672,0.849615,0.794384
+indian_pines,random,"DoE smac, thesis design",5,86.763110,85.388091,0.849227,0.792205
+indian_pines,random,"DoE smac, thesis design",6,87.451597,85.145933,0.856784,0.813767
+indian_pines,random,"DoE smac, thesis design",7,86.412583,83.732363,0.844912,0.806584
+indian_pines,random,"DoE smac, thesis design",8,86.842743,85.967074,0.850059,0.806584
+indian_pines,random,"DoE smac, thesis design",9,88.024169,86.028312,0.863473,0.834972
+indian_pines,random,"DoE smac, thesis design",10,87.428779,84.385010,0.856370,0.832961
+indian_pines,random,"DoE smac, thesis design",11,87.199614,85.721225,0.853947,0.832643
+indian_pines,random,"DoE smac, thesis design",12,87.258454,86.886850,0.854532,0.818843
+indian_pines,random,"DoE smac, thesis design",13,88.093799,85.821690,0.864037,0.836811
+indian_pines,random,"DoE smac, thesis design",14,87.891997,84.088067,0.861472,0.848732
+indian_pines,random,"DoE smac, thesis design",15,87.090931,86.322331,0.852613,0.845447
+indian_pines,random,"DoE smac, thesis design",16,88.135593,85.136723,0.864651,0.830243
+indian_pines,random,"DoE smac, thesis design",17,87.701247,84.429230,0.859711,0.826335
+indian_pines,random,"DoE smac, thesis design",18,87.373127,83.902270,0.855781,0.829678
+indian_pines,random,"DoE smac, thesis design",19,87.324795,86.359097,0.855423,0.836064
+indian_pines,random,"DoE smac, thesis design",20,88.341186,87.311206,0.866827,0.838222
+indian_pines,random,"DoE smac, thesis design",21,87.824930,86.487635,0.861005,0.858114
+indian_pines,random,"DoE smac, thesis design",22,87.967106,85.246759,0.862647,0.841768
+indian_pines,random,"DoE smac, thesis design",23,87.872932,86.482051,0.861615,0.841461
+indian_pines,random,"DoE smac, thesis design",24,87.252296,86.237345,0.854601,0.830671
+indian_pines,random,"DoE smac, thesis design",25,87.365233,86.025053,0.855740,0.826568
+indian_pines,random,"DoE smac, thesis design",26,87.435061,87.287398,0.856627,0.813049
+indian_pines,random,"DoE smac, thesis design",27,86.427363,84.478561,0.845254,0.802873
+indian_pines,random,"DoE smac, thesis design",28,86.811191,84.576301,0.849858,0.801772
+indian_pines,random,"DoE smac, thesis design",29,87.226056,85.393940,0.854123,0.817788
+indian_pines,random,LLM-S1,0,97.717667,98.076855,0.973984,0.946882
+indian_pines,random,LLM-S1,1,97.622783,97.888742,0.972865,0.952823
+indian_pines,random,LLM-S1,2,97.698643,97.498185,0.973735,0.957600
+indian_pines,random,LLM-S1,3,97.506959,97.160439,0.971558,0.953189
+indian_pines,random,LLM-S1,4,97.519361,97.690634,0.971696,0.942747
+indian_pines,random,LLM-S1,5,97.878240,97.908551,0.975781,0.952220
+indian_pines,random,LLM-S1,6,97.942885,96.462693,0.976497,0.951235
+indian_pines,random,LLM-S1,7,98.088324,97.340732,0.978177,0.954732
+indian_pines,random,LLM-S1,8,97.940393,97.411128,0.976488,0.950627
+indian_pines,random,LLM-S1,9,97.244713,97.670387,0.968570,0.945568
+indian_pines,random,LLM-S1,10,97.854285,93.409313,0.975491,0.952990
+indian_pines,random,LLM-S1,11,97.234633,96.959769,0.968440,0.940527
+indian_pines,random,LLM-S1,12,97.137681,96.888513,0.967297,0.951942
+indian_pines,random,LLM-S1,13,98.053910,97.947920,0.977791,0.954220
+indian_pines,random,LLM-S1,14,97.699479,95.036416,0.973723,0.956360
+indian_pines,random,LLM-S1,15,97.669364,98.390903,0.973431,0.948733
+indian_pines,random,LLM-S1,16,97.397094,94.966476,0.970312,0.951678
+indian_pines,random,LLM-S1,17,97.893717,97.669532,0.975956,0.955063
+indian_pines,random,LLM-S1,18,97.740454,96.870969,0.974205,0.959011
+indian_pines,random,LLM-S1,19,97.293378,94.794310,0.969116,0.952374
+indian_pines,random,LLM-S1,20,97.680319,97.647426,0.973502,0.957370
+indian_pines,random,LLM-S1,21,96.989481,97.527774,0.965681,0.959698
+indian_pines,random,LLM-S1,22,97.762728,97.445643,0.974454,0.955398
+indian_pines,random,LLM-S1,23,97.789588,94.377522,0.974771,0.957986
+indian_pines,random,LLM-S1,24,97.945868,97.675284,0.976547,0.964607
+indian_pines,random,LLM-S1,25,97.807389,98.141023,0.975000,0.959880
+indian_pines,random,LLM-S1,26,98.151504,98.093807,0.978912,0.967938
+indian_pines,random,LLM-S1,27,97.860769,97.467946,0.975579,0.958345
+indian_pines,random,LLM-S1,28,97.456703,96.619315,0.970955,0.954283
+indian_pines,random,LLM-S1,29,98.099043,97.447299,0.978304,0.958979
+indian_pines,random,LLM-MRG,0,97.633136,98.139477,0.972991,0.969859
+indian_pines,random,LLM-MRG,1,97.200434,97.786783,0.968032,0.935105
+indian_pines,random,LLM-MRG,2,97.347384,97.231620,0.969708,0.977640
+indian_pines,random,LLM-MRG,3,97.991044,97.937683,0.977066,0.961260
+indian_pines,random,LLM-MRG,4,97.446757,97.479982,0.970815,0.944109
+indian_pines,random,LLM-MRG,5,97.275467,97.935342,0.968931,0.944555
+indian_pines,random,LLM-MRG,6,97.979187,97.392445,0.976919,0.962759
+indian_pines,random,LLM-MRG,7,98.027828,97.863114,0.977477,0.971633
+indian_pines,random,LLM-MRG,8,97.831354,97.458974,0.975231,0.966540
+indian_pines,random,LLM-MRG,9,98.078550,97.945138,0.978082,0.982797
+indian_pines,random,LLM-MRG,10,97.648200,96.948652,0.973143,0.961841
+indian_pines,random,LLM-MRG,11,97.524454,97.931414,0.971753,0.969566
+indian_pines,random,LLM-MRG,12,97.210145,96.974209,0.968120,0.959434
+indian_pines,random,LLM-MRG,13,97.606672,98.015621,0.972663,0.960369
+indian_pines,random,LLM-MRG,14,97.529967,98.036703,0.971786,0.955294
+indian_pines,random,LLM-MRG,15,97.101799,97.827643,0.966923,0.928904
+indian_pines,random,LLM-MRG,16,97.627119,98.153364,0.972943,0.953640
+indian_pines,random,LLM-MRG,17,97.324779,97.564646,0.969445,0.970624
+indian_pines,random,LLM-MRG,18,97.873369,98.163049,0.975700,0.963849
+indian_pines,random,LLM-MRG,19,97.643789,97.911059,0.973087,0.975755
+indian_pines,random,LLM-MRG,20,97.740727,97.800401,0.974189,0.957151
+indian_pines,random,LLM-MRG,21,96.880667,97.929269,0.964432,0.976532
+indian_pines,random,LLM-MRG,22,97.653888,96.918025,0.973231,0.958019
+indian_pines,random,LLM-MRG,23,98.019084,97.338813,0.977389,0.969356
+indian_pines,random,LLM-MRG,24,96.894635,97.851711,0.964601,0.969941
+indian_pines,random,LLM-MRG,25,97.734706,98.272180,0.974141,0.953601
+indian_pines,random,LLM-MRG,26,97.692401,97.309770,0.973632,0.963116
+indian_pines,random,LLM-MRG,27,97.377327,97.537639,0.970050,0.963000
+indian_pines,random,LLM-MRG,28,98.122805,97.665733,0.978560,0.945908
+indian_pines,random,LLM-MRG,29,97.832667,97.600291,0.975257,0.969100
+indian_pines,random,LLM-S3,0,96.111581,97.026823,0.955599,0.958443
+indian_pines,random,LLM-S3,1,97.296971,97.469235,0.969139,0.947658
+indian_pines,random,LLM-S3,2,96.148256,96.434540,0.956054,0.960285
+indian_pines,random,LLM-S3,3,97.385937,96.720820,0.970159,0.945554
+indian_pines,random,LLM-S3,4,96.200387,97.349492,0.956634,0.918257
+indian_pines,random,LLM-S3,5,96.045811,97.167752,0.954926,0.957365
+indian_pines,random,LLM-S3,6,96.696515,97.142361,0.962318,0.968516
+indian_pines,random,LLM-S3,7,97.023593,97.347723,0.966033,0.958310
+indian_pines,random,LLM-S3,8,96.486552,97.162972,0.959906,0.964993
+indian_pines,random,LLM-S3,9,96.459215,97.404848,0.959641,0.941244
+indian_pines,random,LLM-S3,10,97.175415,96.521780,0.967734,0.964405
+indian_pines,random,LLM-S3,11,96.691221,97.264676,0.962243,0.958018
+indian_pines,random,LLM-S3,12,97.137681,97.302712,0.967322,0.963337
+indian_pines,random,LLM-S3,13,96.675934,96.799702,0.962029,0.957656
+indian_pines,random,LLM-S3,14,96.682407,97.010311,0.962077,0.957397
+indian_pines,random,LLM-S3,15,96.111581,96.931014,0.955653,0.927495
+indian_pines,random,LLM-S3,16,97.348668,97.948814,0.969765,0.969343
+indian_pines,random,LLM-S3,17,96.840576,97.174708,0.963943,0.972032
+indian_pines,random,LLM-S3,18,97.039633,97.171342,0.966208,0.966383
+indian_pines,random,LLM-S3,19,97.341711,97.651842,0.969640,0.967958
+indian_pines,random,LLM-S3,20,97.136644,97.588084,0.967307,0.961426
+indian_pines,random,LLM-S3,21,96.505864,97.214588,0.960160,0.970478
+indian_pines,random,LLM-S3,22,96.952473,97.380038,0.965230,0.964989
+indian_pines,random,LLM-S3,23,97.197729,96.810318,0.968032,0.964319
+indian_pines,random,LLM-S3,24,96.507975,97.159595,0.960198,0.964742
+indian_pines,random,LLM-S3,25,96.874621,97.311295,0.964324,0.944645
+indian_pines,random,LLM-S3,26,97.136644,96.437461,0.967323,0.962271
+indian_pines,random,LLM-S3,27,96.809282,97.261224,0.963607,0.962044
+indian_pines,random,LLM-S3,28,96.948044,97.269159,0.965182,0.959421
+indian_pines,random,LLM-S3,29,96.149655,96.168890,0.956035,0.957476
+indian_pines,block,Baseline MRG,0,62.893267,67.125705,0.561140,0.652763
+indian_pines,block,Baseline MRG,1,58.796992,65.904651,0.530892,0.605950
+indian_pines,block,Baseline MRG,2,63.803520,67.003065,0.584225,0.669501
+indian_pines,block,Baseline MRG,3,61.792899,64.877418,0.536526,0.547153
+indian_pines,block,Baseline MRG,4,56.771992,69.051320,0.495977,0.591804
+indian_pines,block,Baseline MRG,5,56.089992,56.362587,0.489948,0.515769
+indian_pines,block,Baseline MRG,6,60.294118,61.547849,0.532800,0.571722
+indian_pines,block,Baseline MRG,7,65.000000,56.191079,0.575228,0.533209
+indian_pines,block,Baseline MRG,8,48.028674,59.715120,0.429607,0.512571
+indian_pines,block,Baseline MRG,9,58.249203,56.716838,0.504501,0.562967
+indian_pines,block,Baseline MRG,10,53.474903,51.213185,0.459009,0.438400
+indian_pines,block,Baseline MRG,11,56.156241,64.970850,0.486062,0.613208
+indian_pines,block,Baseline MRG,12,58.859943,50.803890,0.515956,0.497833
+indian_pines,block,Baseline MRG,13,60.201245,52.753412,0.521856,0.529996
+indian_pines,block,Baseline MRG,14,63.177357,63.989572,0.560438,0.549296
+indian_pines,block,Baseline MRG,15,63.873985,67.964585,0.563860,0.655226
+indian_pines,block,Baseline MRG,16,55.963798,57.002467,0.485891,0.521074
+indian_pines,block,Baseline MRG,17,62.085487,57.874214,0.563907,0.567540
+indian_pines,block,Baseline MRG,18,58.654863,57.101132,0.519101,0.531556
+indian_pines,block,Baseline MRG,19,54.399416,65.422011,0.488396,0.562905
+indian_pines,block,Baseline MRG,20,56.027994,66.024697,0.506428,0.587489
+indian_pines,block,Baseline MRG,21,54.388597,59.277016,0.473427,0.554767
+indian_pines,block,Baseline MRG,22,48.705631,48.534681,0.406541,0.459735
+indian_pines,block,Baseline MRG,23,63.902292,65.389467,0.571831,0.573535
+indian_pines,block,Baseline MRG,24,55.964616,54.797578,0.482179,0.543480
+indian_pines,block,Baseline MRG,25,66.984453,65.718058,0.600047,0.605544
+indian_pines,block,Baseline MRG,26,56.044260,58.560290,0.484357,0.533809
+indian_pines,block,Baseline MRG,27,60.078182,62.225918,0.538653,0.611169
+indian_pines,block,Baseline MRG,28,56.016178,54.529212,0.491826,0.548039
+indian_pines,block,Baseline MRG,29,61.168213,64.667398,0.548477,0.612957
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",0,57.791826,62.510982,0.502003,0.599972
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",1,47.994987,56.859044,0.409197,0.527964
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",2,58.878382,59.674322,0.528196,0.606768
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",3,58.174700,58.113048,0.484888,0.512844
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",4,54.101765,62.985981,0.458769,0.559977
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",5,50.374968,50.398835,0.425089,0.458164
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",6,56.437292,56.400876,0.481551,0.517928
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",7,57.712121,49.046680,0.486853,0.461831
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",8,43.715239,53.264765,0.380256,0.471451
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",9,52.909139,49.681448,0.439546,0.497786
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",10,52.741313,49.536353,0.446832,0.423827
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",11,51.754883,56.020231,0.430013,0.549134
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",12,54.191385,43.115227,0.455759,0.445703
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",13,53.952072,46.081231,0.442281,0.456108
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",14,59.394112,59.034317,0.510180,0.510361
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",15,59.829413,56.521529,0.508832,0.573317
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",16,50.303931,48.634138,0.413168,0.474884
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",17,58.391123,50.523108,0.514110,0.522347
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",18,54.624736,49.853893,0.465402,0.469617
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",19,49.689668,60.057519,0.436275,0.523794
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",20,48.395616,55.868722,0.420306,0.510379
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",21,51.650413,54.702897,0.435505,0.505856
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",22,45.756605,42.668584,0.368126,0.400806
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",23,59.348613,61.042035,0.513259,0.534496
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",24,51.320411,48.684249,0.425028,0.478883
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",25,61.410971,59.421016,0.525263,0.594769
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",26,49.723375,50.820995,0.413788,0.469965
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",27,52.333252,52.977499,0.449049,0.539105
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",28,50.935288,46.941152,0.426819,0.478070
+indian_pines,block,"Baseline MRG, SVM of LLM-MRG",29,58.962146,60.385799,0.518909,0.585599
+indian_pines,block,"DoE smac, thesis design",0,67.656572,68.777478,0.617808,0.678304
+indian_pines,block,"DoE smac, thesis design",1,55.814536,63.882172,0.498961,0.591064
+indian_pines,block,"DoE smac, thesis design",2,68.098240,71.224445,0.632923,0.703727
+indian_pines,block,"DoE smac, thesis design",3,63.480491,63.974728,0.556083,0.573624
+indian_pines,block,"DoE smac, thesis design",4,56.178609,65.873344,0.487785,0.561025
+indian_pines,block,"DoE smac, thesis design",5,55.352987,54.326019,0.480002,0.514449
+indian_pines,block,"DoE smac, thesis design",6,66.218091,67.862826,0.598561,0.657038
+indian_pines,block,"DoE smac, thesis design",7,63.151515,54.061270,0.554553,0.505151
+indian_pines,block,"DoE smac, thesis design",8,49.202818,61.922751,0.440689,0.515171
+indian_pines,block,"DoE smac, thesis design",9,61.410733,57.800740,0.542866,0.585504
+indian_pines,block,"DoE smac, thesis design",10,60.862291,61.049897,0.544895,0.495070
+indian_pines,block,"DoE smac, thesis design",11,63.472969,66.606958,0.561697,0.621435
+indian_pines,block,"DoE smac, thesis design",12,65.372711,62.759935,0.591994,0.629058
+indian_pines,block,"DoE smac, thesis design",13,52.151463,45.148526,0.424765,0.464971
+indian_pines,block,"DoE smac, thesis design",14,66.519698,62.697250,0.599585,0.580098
+indian_pines,block,"DoE smac, thesis design",15,63.832714,66.301029,0.567107,0.611444
+indian_pines,block,"DoE smac, thesis design",16,59.286776,62.159676,0.525104,0.560826
+indian_pines,block,"DoE smac, thesis design",17,67.797251,60.846937,0.628575,0.601797
+indian_pines,block,"DoE smac, thesis design",18,59.711945,59.230645,0.532028,0.538636
+indian_pines,block,"DoE smac, thesis design",19,59.060484,68.242292,0.538229,0.574598
+indian_pines,block,"DoE smac, thesis design",20,54.179321,70.206491,0.487480,0.618368
+indian_pines,block,"DoE smac, thesis design",21,57.014254,59.984347,0.503720,0.567526
+indian_pines,block,"DoE smac, thesis design",22,58.873766,55.810120,0.521081,0.521624
+indian_pines,block,"DoE smac, thesis design",23,64.837153,60.047922,0.582409,0.551927
+indian_pines,block,"DoE smac, thesis design",24,56.237804,54.848244,0.485891,0.538592
+indian_pines,block,"DoE smac, thesis design",25,71.047228,71.635528,0.651466,0.671186
+indian_pines,block,"DoE smac, thesis design",26,60.331950,66.699241,0.537580,0.548187
+indian_pines,block,"DoE smac, thesis design",27,63.950647,67.258437,0.583933,0.653170
+indian_pines,block,"DoE smac, thesis design",28,58.278564,58.151115,0.518105,0.571653
+indian_pines,block,"DoE smac, thesis design",29,66.307345,70.202369,0.612263,0.653914
+indian_pines,block,LLM-S1,0,67.759483,72.792622,0.619359,0.706499
+indian_pines,block,LLM-S1,1,61.892231,68.169753,0.567765,0.648834
+indian_pines,block,LLM-S1,2,63.186236,68.877360,0.580710,0.661246
+indian_pines,block,LLM-S1,3,66.693668,69.979807,0.590116,0.681382
+indian_pines,block,LLM-S1,4,61.800920,70.683517,0.553788,0.637522
+indian_pines,block,LLM-S1,5,62.839410,63.867104,0.566410,0.580187
+indian_pines,block,LLM-S1,6,67.466704,69.279469,0.614719,0.666428
+indian_pines,block,LLM-S1,7,65.515152,64.076543,0.593373,0.586842
+indian_pines,block,LLM-S1,8,55.246570,71.308801,0.505812,0.658093
+indian_pines,block,LLM-S1,9,62.433581,61.366979,0.552050,0.602932
+indian_pines,block,LLM-S1,10,69.279279,69.794734,0.635254,0.619429
+indian_pines,block,LLM-S1,11,74.511746,77.677061,0.694332,0.763174
+indian_pines,block,LLM-S1,12,70.969822,71.570903,0.655202,0.724102
+indian_pines,block,LLM-S1,13,52.853171,53.541599,0.436036,0.558084
+indian_pines,block,LLM-S1,14,74.911108,73.181021,0.699256,0.725127
+indian_pines,block,LLM-S1,15,67.134406,74.607523,0.605292,0.748808
+indian_pines,block,LLM-S1,16,61.704714,70.527195,0.555130,0.661065
+indian_pines,block,LLM-S1,17,67.267684,63.506736,0.618987,0.648188
+indian_pines,block,LLM-S1,18,65.354123,64.059665,0.598632,0.606537
+indian_pines,block,LLM-S1,19,66.605817,75.972749,0.624215,0.683782
+indian_pines,block,LLM-S1,20,56.397729,74.778566,0.512614,0.685118
+indian_pines,block,LLM-S1,21,64.341085,67.659851,0.589449,0.664402
+indian_pines,block,LLM-S1,22,67.080331,67.119668,0.612216,0.657964
+indian_pines,block,LLM-S1,23,70.476478,79.361755,0.652514,0.660962
+indian_pines,block,LLM-S1,24,61.116170,62.575076,0.546192,0.621432
+indian_pines,block,LLM-S1,25,74.933998,80.151349,0.698066,0.773584
+indian_pines,block,LLM-S1,26,65.159059,64.514920,0.588527,0.602641
+indian_pines,block,LLM-S1,27,70.205228,74.271782,0.655941,0.724261
+indian_pines,block,LLM-S1,28,71.397877,70.602501,0.669075,0.691099
+indian_pines,block,LLM-S1,29,75.382301,79.894043,0.714189,0.798191
+indian_pines,block,LLM-MRG,0,68.435754,73.038839,0.628996,0.713541
+indian_pines,block,LLM-MRG,1,59.385965,67.820728,0.539390,0.632741
+indian_pines,block,LLM-MRG,2,64.328868,69.205320,0.592454,0.672817
+indian_pines,block,LLM-MRG,3,67.058188,70.573211,0.597292,0.659798
+indian_pines,block,LLM-MRG,4,61.919596,72.357556,0.556466,0.644380
+indian_pines,block,LLM-MRG,5,60.201707,61.609371,0.534192,0.555524
+indian_pines,block,LLM-MRG,6,70.324639,72.611703,0.648663,0.702176
+indian_pines,block,LLM-MRG,7,63.454545,66.658184,0.570359,0.598535
+indian_pines,block,LLM-MRG,8,53.825238,69.561522,0.490883,0.594263
+indian_pines,block,LLM-MRG,9,66.086610,65.293276,0.598215,0.642201
+indian_pines,block,LLM-MRG,10,67.052767,60.998066,0.612072,0.544497
+indian_pines,block,LLM-MRG,11,72.969148,77.922270,0.677963,0.780631
+indian_pines,block,LLM-MRG,12,70.002579,66.564857,0.650326,0.655247
+indian_pines,block,LLM-MRG,13,52.667814,53.712670,0.436789,0.555038
+indian_pines,block,LLM-MRG,14,72.336794,70.379517,0.669683,0.635723
+indian_pines,block,LLM-MRG,15,64.011556,71.932274,0.576796,0.688368
+indian_pines,block,LLM-MRG,16,60.421451,65.615979,0.539492,0.605890
+indian_pines,block,LLM-MRG,17,67.229858,63.400017,0.619442,0.634637
+indian_pines,block,LLM-MRG,18,64.785941,62.528794,0.592958,0.594667
+indian_pines,block,LLM-MRG,19,60.338323,75.331336,0.557084,0.665989
+indian_pines,block,LLM-MRG,20,56.529777,73.355034,0.510459,0.639455
+indian_pines,block,LLM-MRG,21,62.553138,65.701491,0.567375,0.645435
+indian_pines,block,LLM-MRG,22,63.037096,68.187305,0.568487,0.653641
+indian_pines,block,LLM-MRG,23,65.274427,74.488479,0.589556,0.616228
+indian_pines,block,LLM-MRG,24,62.078834,61.048130,0.555638,0.609366
+indian_pines,block,LLM-MRG,25,73.173951,75.949442,0.672040,0.717194
+indian_pines,block,LLM-MRG,26,65.062241,66.526544,0.591180,0.579771
+indian_pines,block,LLM-MRG,27,68.238456,70.882545,0.632855,0.697241
+indian_pines,block,LLM-MRG,28,68.162285,70.544343,0.634773,0.686423
+indian_pines,block,LLM-MRG,29,71.032840,78.377653,0.664036,0.733998
+indian_pines,block,LLM-S3,0,66.157013,71.093307,0.601369,0.690246
+indian_pines,block,LLM-S3,1,62.807018,70.081793,0.575243,0.651509
+indian_pines,block,LLM-S3,2,64.801681,69.386370,0.596896,0.674734
+indian_pines,block,LLM-S3,3,62.818955,65.206876,0.547924,0.551982
+indian_pines,block,LLM-S3,4,62.082777,71.129931,0.556332,0.641124
+indian_pines,block,LLM-S3,5,58.029480,59.159737,0.507446,0.526992
+indian_pines,block,LLM-S3,6,71.046060,72.657708,0.657250,0.702084
+indian_pines,block,LLM-S3,7,64.287879,65.477932,0.576485,0.585214
+indian_pines,block,LLM-S3,8,53.985910,68.050946,0.492078,0.602301
+indian_pines,block,LLM-S3,9,65.037194,63.473628,0.583674,0.633747
+indian_pines,block,LLM-S3,10,68.790219,70.017978,0.636826,0.570512
+indian_pines,block,LLM-S3,11,76.337390,80.394710,0.718860,0.762352
+indian_pines,block,LLM-S3,12,71.795202,74.124979,0.674484,0.687604
+indian_pines,block,LLM-S3,13,58.943466,56.368432,0.512200,0.562705
+indian_pines,block,LLM-S3,14,74.185749,73.126830,0.691669,0.661153
+indian_pines,block,LLM-S3,15,68.496354,75.838356,0.628083,0.731326
+indian_pines,block,LLM-S3,16,61.515602,68.500071,0.552576,0.608095
+indian_pines,block,LLM-S3,17,68.478124,66.177612,0.635180,0.647177
+indian_pines,block,LLM-S3,18,63.398520,62.192726,0.577761,0.583843
+indian_pines,block,LLM-S3,19,59.839357,74.521509,0.553504,0.605870
+indian_pines,block,LLM-S3,20,54.654694,73.494696,0.489509,0.640524
+indian_pines,block,LLM-S3,21,63.140785,66.335227,0.571399,0.645899
+indian_pines,block,LLM-S3,22,65.812650,68.945533,0.593138,0.662185
+indian_pines,block,LLM-S3,23,70.310615,77.076326,0.645535,0.662568
+indian_pines,block,LLM-S3,24,62.260960,63.806842,0.558948,0.634653
+indian_pines,block,LLM-S3,25,73.995307,76.747535,0.683418,0.727746
+indian_pines,block,LLM-S3,26,67.109267,75.386568,0.613911,0.664734
+indian_pines,block,LLM-S3,27,65.770828,68.432529,0.602713,0.676241
+indian_pines,block,LLM-S3,28,73.698180,73.910215,0.697540,0.719664
+indian_pines,block,LLM-S3,29,72.837804,75.836553,0.683933,0.742904
+pavia_university,random,Baseline MRG,0,91.302842,86.805988,0.883377,0.886828
+pavia_university,random,Baseline MRG,1,91.490405,86.944852,0.886021,0.889620
+pavia_university,random,Baseline MRG,2,91.690495,87.515891,0.888715,0.893104
+pavia_university,random,Baseline MRG,3,91.765317,87.671737,0.889543,0.893376
+pavia_university,random,Baseline MRG,4,91.678929,87.396373,0.888637,0.891989
+pavia_university,random,Baseline MRG,5,91.323674,86.964118,0.883743,0.889097
+pavia_university,random,Baseline MRG,6,91.574299,88.108823,0.887236,0.895598
+pavia_university,random,Baseline MRG,7,91.565674,87.025259,0.886762,0.890832
+pavia_university,random,Baseline MRG,8,91.420819,87.562691,0.885077,0.892425
+pavia_university,random,Baseline MRG,9,91.631292,87.609495,0.888038,0.893926
+pavia_university,random,Baseline MRG,10,91.492249,87.419417,0.885771,0.891732
+pavia_university,random,Baseline MRG,11,91.404648,87.478498,0.884935,0.891179
+pavia_university,random,Baseline MRG,12,91.428159,86.871853,0.885191,0.885838
+pavia_university,random,Baseline MRG,13,91.542791,87.084687,0.886587,0.890742
+pavia_university,random,Baseline MRG,14,91.550271,87.125518,0.886864,0.888623
+pavia_university,random,Baseline MRG,15,91.389506,87.459996,0.884691,0.891751
+pavia_university,random,Baseline MRG,16,91.561571,87.247606,0.886890,0.890664
+pavia_university,random,Baseline MRG,17,91.745528,87.588692,0.889359,0.894080
+pavia_university,random,Baseline MRG,18,91.294430,86.972148,0.883390,0.888449
+pavia_university,random,Baseline MRG,19,91.705840,87.724202,0.888850,0.895301
+pavia_university,random,Baseline MRG,20,91.364436,86.534755,0.884240,0.885328
+pavia_university,random,Baseline MRG,21,91.457852,87.174775,0.885424,0.889822
+pavia_university,random,Baseline MRG,22,91.670760,87.949054,0.888495,0.894645
+pavia_university,random,Baseline MRG,23,91.599596,87.395169,0.887629,0.891730
+pavia_university,random,Baseline MRG,24,91.860667,87.908169,0.890740,0.897138
+pavia_university,random,Baseline MRG,25,91.584387,87.246016,0.887339,0.889360
+pavia_university,random,Baseline MRG,26,91.578096,87.482865,0.887208,0.891654
+pavia_university,random,Baseline MRG,27,91.662097,87.217893,0.888126,0.892285
+pavia_university,random,Baseline MRG,28,91.319404,86.837562,0.883632,0.887985
+pavia_university,random,Baseline MRG,29,90.948724,84.731391,0.878574,0.869995
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",0,90.529505,84.558072,0.872627,0.870164
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",1,90.604530,85.085409,0.873530,0.874675
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",2,90.644947,84.757302,0.873879,0.876105
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",3,90.598834,85.464979,0.873272,0.877886
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",4,90.565221,84.527139,0.873221,0.870511
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",5,90.553022,85.196657,0.872658,0.877739
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",6,90.298464,84.637009,0.869266,0.873382
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",7,90.622114,85.082965,0.873616,0.877396
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",8,90.433578,85.480670,0.871114,0.875702
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",9,90.655231,85.188159,0.874151,0.878670
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",10,90.478940,85.927912,0.872164,0.876878
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",11,90.463404,85.128391,0.871442,0.877348
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",12,90.914079,85.345849,0.877695,0.878171
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",13,90.593159,85.208242,0.873484,0.875404
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",14,90.742237,85.028590,0.875572,0.874153
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",15,90.405861,84.964604,0.870863,0.874613
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",16,90.329283,84.526173,0.869739,0.870727
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",17,90.403924,85.449930,0.870775,0.878323
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",18,90.425317,84.501745,0.870985,0.873517
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",19,90.981975,85.498439,0.878927,0.879610
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",20,90.444041,85.104641,0.871221,0.875836
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",21,91.146074,86.135480,0.881105,0.882562
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",22,90.642244,85.373833,0.874041,0.877805
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",23,90.186067,83.784442,0.867599,0.868222
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",24,90.315406,84.067152,0.869219,0.868968
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",25,90.654772,84.185213,0.874296,0.870702
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",26,90.437269,85.412291,0.871366,0.875152
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",27,90.279662,84.140724,0.868932,0.869712
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",28,90.130440,84.787136,0.867013,0.869913
+pavia_university,random,"Baseline MRG, SVM of LLM-MRG",29,90.726412,84.945149,0.875212,0.876494
+pavia_university,random,"DoE smac, thesis design",0,95.743760,93.441617,0.943520,0.941611
+pavia_university,random,"DoE smac, thesis design",1,95.694705,93.944880,0.942924,0.941248
+pavia_university,random,"DoE smac, thesis design",2,95.370130,93.410209,0.938536,0.936201
+pavia_university,random,"DoE smac, thesis design",3,95.576601,93.297468,0.941294,0.937982
+pavia_university,random,"DoE smac, thesis design",4,95.458611,93.742923,0.939782,0.936946
+pavia_university,random,"DoE smac, thesis design",5,95.295272,92.731261,0.937548,0.933213
+pavia_university,random,"DoE smac, thesis design",6,95.208405,92.981585,0.936381,0.932858
+pavia_university,random,"DoE smac, thesis design",7,95.521699,93.290005,0.940480,0.937617
+pavia_university,random,"DoE smac, thesis design",8,94.948329,92.621948,0.932997,0.926314
+pavia_university,random,"DoE smac, thesis design",9,95.726126,93.451499,0.943277,0.939645
+pavia_university,random,"DoE smac, thesis design",10,94.904587,92.884041,0.932331,0.930853
+pavia_university,random,"DoE smac, thesis design",11,95.429479,93.532799,0.939415,0.935938
+pavia_university,random,"DoE smac, thesis design",12,95.748736,93.760023,0.943590,0.940450
+pavia_university,random,"DoE smac, thesis design",13,95.549141,93.109567,0.940833,0.936816
+pavia_university,random,"DoE smac, thesis design",14,95.391319,93.489231,0.938932,0.936599
+pavia_university,random,"DoE smac, thesis design",15,95.479851,93.606151,0.940033,0.938429
+pavia_university,random,"DoE smac, thesis design",16,95.443133,93.141131,0.939522,0.935090
+pavia_university,random,"DoE smac, thesis design",17,95.412579,93.501675,0.939126,0.936879
+pavia_university,random,"DoE smac, thesis design",18,95.307943,93.175130,0.937721,0.934791
+pavia_university,random,"DoE smac, thesis design",19,95.679885,93.168620,0.942621,0.937623
+pavia_university,random,"DoE smac, thesis design",20,94.890216,93.001260,0.932251,0.932537
+pavia_university,random,"DoE smac, thesis design",21,95.473441,93.339230,0.939955,0.935869
+pavia_university,random,"DoE smac, thesis design",22,95.339901,93.285865,0.938178,0.937348
+pavia_university,random,"DoE smac, thesis design",23,95.525746,93.358308,0.940652,0.937193
+pavia_university,random,"DoE smac, thesis design",24,95.447981,92.980860,0.939510,0.935650
+pavia_university,random,"DoE smac, thesis design",25,95.253768,92.917966,0.936981,0.934786
+pavia_university,random,"DoE smac, thesis design",26,95.618646,93.632912,0.941876,0.939719
+pavia_university,random,"DoE smac, thesis design",27,95.627579,93.545674,0.941947,0.940243
+pavia_university,random,"DoE smac, thesis design",28,95.229713,92.986710,0.936723,0.933683
+pavia_university,random,"DoE smac, thesis design",29,95.394965,93.441039,0.938879,0.937565
+pavia_university,random,LLM-S1,0,99.751840,99.574316,0.996711,0.996233
+pavia_university,random,LLM-S1,1,99.671043,99.434618,0.995640,0.994760
+pavia_university,random,LLM-S1,2,99.702510,99.468764,0.996057,0.995378
+pavia_university,random,LLM-S1,3,99.774788,99.577459,0.997016,0.996236
+pavia_university,random,LLM-S1,4,99.763409,99.616196,0.996867,0.996288
+pavia_university,random,LLM-S1,5,99.731571,99.392895,0.996444,0.994640
+pavia_university,random,LLM-S1,6,99.740215,99.593075,0.996557,0.996409
+pavia_university,random,LLM-S1,7,99.702793,99.419129,0.996060,0.994924
+pavia_university,random,LLM-S1,8,99.702673,99.513017,0.996060,0.995851
+pavia_university,random,LLM-S1,9,99.731439,99.559003,0.996443,0.995289
+pavia_university,random,LLM-S1,10,99.766160,99.491722,0.996901,0.995604
+pavia_university,random,LLM-S1,11,99.682402,99.523498,0.995791,0.995651
+pavia_university,random,LLM-S1,12,99.745848,99.520087,0.996631,0.995770
+pavia_university,random,LLM-S1,13,99.694040,99.432831,0.995944,0.994991
+pavia_university,random,LLM-S1,14,99.671015,99.396739,0.995640,0.994205
+pavia_university,random,LLM-S1,15,99.610581,99.279480,0.994839,0.993752
+pavia_university,random,LLM-S1,16,99.711408,99.423263,0.996173,0.995183
+pavia_university,random,LLM-S1,17,99.705713,99.510860,0.996100,0.996151
+pavia_university,random,LLM-S1,18,99.717033,99.516217,0.996250,0.995917
+pavia_university,random,LLM-S1,19,99.760634,99.623063,0.996829,0.996173
+pavia_university,random,LLM-S1,20,99.613376,99.203017,0.994877,0.993506
+pavia_university,random,LLM-S1,21,99.708430,99.432351,0.996134,0.995171
+pavia_university,random,LLM-S1,22,99.780429,99.593932,0.997091,0.996410
+pavia_university,random,LLM-S1,23,99.772104,99.559846,0.996980,0.995740
+pavia_university,random,LLM-S1,24,99.699613,99.489531,0.996016,0.995740
+pavia_university,random,LLM-S1,25,99.754605,99.578334,0.996747,0.996171
+pavia_university,random,LLM-S1,26,99.737177,99.513016,0.996517,0.995805
+pavia_university,random,LLM-S1,27,99.685417,99.456819,0.995830,0.994825
+pavia_university,random,LLM-S1,28,99.665243,99.472775,0.995563,0.995402
+pavia_university,random,LLM-S1,29,99.754591,99.491500,0.996747,0.995795
+pavia_university,random,LLM-MRG,0,99.835522,99.736560,0.997820,0.997857
+pavia_university,random,LLM-MRG,1,99.835522,99.689672,0.997820,0.997834
+pavia_university,random,LLM-MRG,2,99.841146,99.706114,0.997895,0.997688
+pavia_university,random,LLM-MRG,3,99.841197,99.736928,0.997896,0.998089
+pavia_university,random,LLM-MRG,4,99.878819,99.823557,0.998395,0.998474
+pavia_university,random,LLM-MRG,5,99.815274,99.677515,0.997553,0.997413
+pavia_university,random,LLM-MRG,6,99.872994,99.799934,0.998317,0.998351
+pavia_university,random,LLM-MRG,7,99.760503,99.594075,0.996825,0.996731
+pavia_university,random,LLM-MRG,8,99.875873,99.790826,0.998355,0.998360
+pavia_university,random,LLM-MRG,9,99.768980,99.646439,0.996940,0.996914
+pavia_university,random,LLM-MRG,10,99.815237,99.649627,0.997551,0.997339
+pavia_university,random,LLM-MRG,11,99.789231,99.721178,0.997206,0.997739
+pavia_university,random,LLM-MRG,12,99.823827,99.679423,0.997665,0.997588
+pavia_university,random,LLM-MRG,13,99.769086,99.564280,0.996939,0.996775
+pavia_university,random,LLM-MRG,14,99.795106,99.652197,0.997285,0.997307
+pavia_university,random,LLM-MRG,15,99.887501,99.794730,0.998509,0.998470
+pavia_university,random,LLM-MRG,16,99.841274,99.741763,0.997896,0.997884
+pavia_university,random,LLM-MRG,17,99.875938,99.789789,0.998356,0.998321
+pavia_university,random,LLM-MRG,18,99.774781,99.611280,0.997015,0.997100
+pavia_university,random,LLM-MRG,19,99.832733,99.737754,0.997784,0.997876
+pavia_university,random,LLM-MRG,20,99.844196,99.727258,0.997935,0.998018
+pavia_university,random,LLM-MRG,21,99.797921,99.707876,0.997320,0.997666
+pavia_university,random,LLM-MRG,22,99.855546,99.737963,0.998086,0.998159
+pavia_university,random,LLM-MRG,23,99.789413,99.715289,0.997209,0.997419
+pavia_university,random,LLM-MRG,24,99.852695,99.734142,0.998047,0.997931
+pavia_university,random,LLM-MRG,25,99.844102,99.773162,0.997934,0.998092
+pavia_university,random,LLM-MRG,26,99.838262,99.746436,0.997857,0.997868
+pavia_university,random,LLM-MRG,27,99.763341,99.608171,0.996862,0.997019
+pavia_university,random,LLM-MRG,28,99.826850,99.724442,0.997705,0.997756
+pavia_university,random,LLM-MRG,29,99.896062,99.846603,0.998623,0.998678
+pavia_university,random,LLM-S3,0,99.809551,99.676826,0.997476,0.997356
+pavia_university,random,LLM-S3,1,99.711441,99.561672,0.996175,0.996368
+pavia_university,random,LLM-S3,2,99.685180,99.485521,0.995827,0.995672
+pavia_university,random,LLM-S3,3,99.708379,99.476379,0.996135,0.995915
+pavia_university,random,LLM-S3,4,99.748983,99.580726,0.996675,0.996618
+pavia_university,random,LLM-S3,5,99.694048,99.545177,0.995947,0.996062
+pavia_university,random,LLM-S3,6,99.745988,99.664273,0.996634,0.996852
+pavia_university,random,LLM-S3,7,99.673938,99.415753,0.995678,0.995356
+pavia_university,random,LLM-S3,8,99.708446,99.567689,0.996137,0.996435
+pavia_university,random,LLM-S3,9,99.725663,99.598903,0.996366,0.996202
+pavia_university,random,LLM-S3,10,99.766160,99.619468,0.996901,0.996738
+pavia_university,random,LLM-S3,11,99.702613,99.505808,0.996059,0.995896
+pavia_university,random,LLM-S3,12,99.688087,99.471793,0.995864,0.995779
+pavia_university,random,LLM-S3,13,99.696926,99.493696,0.995982,0.995905
+pavia_university,random,LLM-S3,14,99.725846,99.506200,0.996367,0.995957
+pavia_university,random,LLM-S3,15,99.668272,99.437560,0.995603,0.995543
+pavia_university,random,LLM-S3,16,99.766241,99.576794,0.996901,0.996535
+pavia_university,random,LLM-S3,17,99.748990,99.531515,0.996674,0.996008
+pavia_university,random,LLM-S3,18,99.572662,99.273299,0.994337,0.994018
+pavia_university,random,LLM-S3,19,99.694304,99.529825,0.995949,0.996152
+pavia_university,random,LLM-S3,20,99.746098,99.580541,0.996636,0.996475
+pavia_university,random,LLM-S3,21,99.795035,99.714623,0.997282,0.997712
+pavia_university,random,LLM-S3,22,99.748649,99.659065,0.996670,0.996919
+pavia_university,random,LLM-S3,23,99.806721,99.634459,0.997438,0.997112
+pavia_university,random,LLM-S3,24,99.754491,99.652463,0.996745,0.996779
+pavia_university,random,LLM-S3,25,99.725735,99.604558,0.996364,0.996746
+pavia_university,random,LLM-S3,26,99.641867,99.435646,0.995254,0.995292
+pavia_university,random,LLM-S3,27,99.691189,99.462804,0.995906,0.995494
+pavia_university,random,LLM-S3,28,99.668129,99.517051,0.995601,0.995705
+pavia_university,random,LLM-S3,29,99.763252,99.587982,0.996863,0.996573
+pavia_university,block,Baseline MRG,0,73.558373,72.302270,0.644235,0.681445
+pavia_university,block,Baseline MRG,1,89.005163,83.599509,0.838723,0.821437
+pavia_university,block,Baseline MRG,2,82.247665,79.748432,0.768134,0.796452
+pavia_university,block,Baseline MRG,3,79.429958,80.408153,0.731631,0.780584
+pavia_university,block,Baseline MRG,4,76.393974,80.752632,0.694128,0.759392
+pavia_university,block,Baseline MRG,5,82.734914,77.107814,0.771262,0.745555
+pavia_university,block,Baseline MRG,6,72.747748,77.806230,0.650674,0.693694
+pavia_university,block,Baseline MRG,7,81.292076,75.384327,0.746028,0.743850
+pavia_university,block,Baseline MRG,8,86.380416,86.033167,0.814122,0.860111
+pavia_university,block,Baseline MRG,9,83.468198,75.491110,0.773273,0.752816
+pavia_university,block,Baseline MRG,10,67.933549,79.431133,0.604494,0.716206
+pavia_university,block,Baseline MRG,11,82.133684,71.355660,0.755272,0.710427
+pavia_university,block,Baseline MRG,12,73.502581,76.347230,0.655118,0.684304
+pavia_university,block,Baseline MRG,13,80.089097,71.658830,0.722182,0.706629
+pavia_university,block,Baseline MRG,14,77.545956,77.439325,0.697229,0.748721
+pavia_university,block,Baseline MRG,15,73.402950,80.863067,0.663107,0.754600
+pavia_university,block,Baseline MRG,16,83.095609,78.858129,0.771061,0.777974
+pavia_university,block,Baseline MRG,17,77.685107,72.431506,0.711396,0.703898
+pavia_university,block,Baseline MRG,18,82.410164,81.846527,0.756919,0.777351
+pavia_university,block,Baseline MRG,19,79.398806,73.797501,0.717247,0.720910
+pavia_university,block,Baseline MRG,20,92.343648,83.913583,0.883681,0.851778
+pavia_university,block,Baseline MRG,21,73.374362,75.563552,0.650493,0.684829
+pavia_university,block,Baseline MRG,22,89.621498,87.606664,0.852945,0.866472
+pavia_university,block,Baseline MRG,23,78.108986,78.221271,0.701092,0.731292
+pavia_university,block,Baseline MRG,24,81.167306,69.075572,0.719371,0.670096
+pavia_university,block,Baseline MRG,25,82.947910,72.916757,0.767449,0.720314
+pavia_university,block,Baseline MRG,26,86.020006,84.607388,0.800557,0.810244
+pavia_university,block,Baseline MRG,27,79.703252,81.511864,0.732980,0.797510
+pavia_university,block,Baseline MRG,28,69.478796,83.813285,0.620870,0.773968
+pavia_university,block,Baseline MRG,29,73.514204,80.922024,0.648254,0.746737
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",0,69.859375,61.111211,0.590365,0.594260
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",1,83.973804,78.924664,0.768650,0.725937
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",2,77.913667,66.827140,0.704842,0.684070
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",3,71.701031,69.143427,0.631407,0.692732
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",4,69.818738,72.277478,0.612745,0.677766
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",5,72.489096,70.850277,0.646288,0.632031
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",6,60.792793,67.509859,0.516416,0.576770
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",7,78.092768,67.512505,0.693101,0.693670
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",8,77.714234,70.300247,0.697373,0.718792
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",9,76.901882,71.987058,0.693918,0.674737
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",10,62.162980,71.544431,0.540619,0.650935
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",11,75.040864,62.937818,0.658651,0.580707
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",12,64.467051,68.204754,0.549186,0.570479
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",13,74.647806,62.381525,0.642961,0.614496
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",14,70.253658,66.888205,0.602974,0.647108
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",15,67.017743,72.385954,0.581455,0.646753
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",16,74.403613,69.823780,0.655794,0.690146
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",17,71.811846,63.978406,0.629199,0.641419
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",18,77.137714,70.079270,0.685907,0.681417
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",19,71.058963,65.442158,0.604029,0.649260
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",20,88.923110,75.412048,0.829218,0.775836
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",21,65.896127,61.388121,0.528671,0.594056
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",22,83.028015,71.815006,0.755434,0.740593
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",23,70.841145,69.601382,0.602257,0.647781
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",24,78.178227,64.492565,0.673807,0.641406
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",25,74.033069,63.740433,0.643620,0.630188
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",26,81.558677,73.913810,0.736231,0.727063
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",27,73.412307,71.406787,0.640486,0.720987
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",28,66.127767,76.070559,0.576891,0.676617
+pavia_university,block,"Baseline MRG, SVM of LLM-MRG",29,67.841167,72.989616,0.574438,0.621456
+pavia_university,block,"DoE smac, thesis design",0,78.984147,77.885930,0.718488,0.763543
+pavia_university,block,"DoE smac, thesis design",1,87.203299,83.508087,0.814890,0.813585
+pavia_university,block,"DoE smac, thesis design",2,83.265389,83.767877,0.783062,0.826816
+pavia_university,block,"DoE smac, thesis design",3,81.440267,84.145580,0.759654,0.803522
+pavia_university,block,"DoE smac, thesis design",4,76.820119,82.013955,0.702537,0.762879
+pavia_university,block,"DoE smac, thesis design",5,80.603137,77.567694,0.748486,0.725607
+pavia_university,block,"DoE smac, thesis design",6,75.282282,77.044216,0.681300,0.698677
+pavia_university,block,"DoE smac, thesis design",7,85.420913,84.976384,0.803849,0.857950
+pavia_university,block,"DoE smac, thesis design",8,82.764464,85.821530,0.772821,0.840845
+pavia_university,block,"DoE smac, thesis design",9,83.824937,82.604687,0.784115,0.815085
+pavia_university,block,"DoE smac, thesis design",10,69.915575,82.302336,0.628038,0.738523
+pavia_university,block,"DoE smac, thesis design",11,86.430239,84.048001,0.819935,0.834988
+pavia_university,block,"DoE smac, thesis design",12,75.354099,76.672108,0.676562,0.691302
+pavia_university,block,"DoE smac, thesis design",13,83.149643,82.812511,0.774349,0.809181
+pavia_university,block,"DoE smac, thesis design",14,76.547485,77.777176,0.685977,0.742778
+pavia_university,block,"DoE smac, thesis design",15,75.446576,82.467509,0.688029,0.773558
+pavia_university,block,"DoE smac, thesis design",16,75.126129,74.378881,0.673947,0.710868
+pavia_university,block,"DoE smac, thesis design",17,76.673180,78.088532,0.703677,0.763024
+pavia_university,block,"DoE smac, thesis design",18,83.355259,81.565748,0.768585,0.781347
+pavia_university,block,"DoE smac, thesis design",19,73.302503,71.572558,0.646496,0.681192
+pavia_university,block,"DoE smac, thesis design",20,91.988550,86.587468,0.880056,0.868212
+pavia_university,block,"DoE smac, thesis design",21,69.036325,70.365760,0.587907,0.632266
+pavia_university,block,"DoE smac, thesis design",22,88.624165,83.366506,0.838493,0.836516
+pavia_university,block,"DoE smac, thesis design",23,74.396950,77.630730,0.661556,0.694861
+pavia_university,block,"DoE smac, thesis design",24,81.562372,74.423420,0.730610,0.750483
+pavia_university,block,"DoE smac, thesis design",25,85.962884,81.433661,0.810708,0.818235
+pavia_university,block,"DoE smac, thesis design",26,82.639155,79.938884,0.755949,0.758371
+pavia_university,block,"DoE smac, thesis design",27,83.098507,84.337112,0.776714,0.819874
+pavia_university,block,"DoE smac, thesis design",28,68.103396,80.012515,0.603209,0.731100
+pavia_university,block,"DoE smac, thesis design",29,75.617266,81.577419,0.674176,0.768974
+pavia_university,block,LLM-S1,0,82.544541,79.204508,0.766655,0.784142
+pavia_university,block,LLM-S1,1,93.911778,89.584276,0.910019,0.891876
+pavia_university,block,LLM-S1,2,96.215341,96.174685,0.949613,0.955720
+pavia_university,block,LLM-S1,3,93.793208,89.481437,0.916114,0.897055
+pavia_university,block,LLM-S1,4,87.539764,86.942571,0.836101,0.846968
+pavia_university,block,LLM-S1,5,92.573442,87.919375,0.901585,0.881014
+pavia_university,block,LLM-S1,6,88.513514,85.591244,0.846460,0.811903
+pavia_university,block,LLM-S1,7,91.486011,92.301965,0.883670,0.929560
+pavia_university,block,LLM-S1,8,93.557855,88.032447,0.912211,0.895892
+pavia_university,block,LLM-S1,9,93.590301,89.652320,0.913191,0.904680
+pavia_university,block,LLM-S1,10,73.374285,86.337647,0.671025,0.795623
+pavia_university,block,LLM-S1,11,91.304729,90.410713,0.885599,0.891226
+pavia_university,block,LLM-S1,12,84.077542,83.096829,0.784837,0.743294
+pavia_university,block,LLM-S1,13,83.421563,85.098172,0.786034,0.847321
+pavia_university,block,LLM-S1,14,84.038900,87.263405,0.784931,0.857343
+pavia_university,block,LLM-S1,15,86.969271,93.737744,0.831849,0.892474
+pavia_university,block,LLM-S1,16,92.363750,84.122053,0.895352,0.851919
+pavia_university,block,LLM-S1,17,87.550669,88.653867,0.839604,0.868191
+pavia_university,block,LLM-S1,18,86.419027,86.854016,0.811607,0.832463
+pavia_university,block,LLM-S1,19,87.544918,76.861960,0.826359,0.770336
+pavia_university,block,LLM-S1,20,94.760490,85.260663,0.920775,0.874802
+pavia_university,block,LLM-S1,21,84.599219,83.801820,0.796393,0.776430
+pavia_university,block,LLM-S1,22,89.295979,79.507169,0.848033,0.779630
+pavia_university,block,LLM-S1,23,84.561305,83.770518,0.791849,0.778902
+pavia_university,block,LLM-S1,24,87.857329,84.814150,0.823884,0.848925
+pavia_university,block,LLM-S1,25,95.736255,90.469108,0.942584,0.921744
+pavia_university,block,LLM-S1,26,91.436339,85.768657,0.874768,0.870221
+pavia_university,block,LLM-S1,27,77.043884,88.851290,0.714758,0.817025
+pavia_university,block,LLM-S1,28,73.059058,89.206104,0.667240,0.819964
+pavia_university,block,LLM-S1,29,80.903968,86.624112,0.744022,0.788232
+pavia_university,block,LLM-MRG,0,83.575409,83.171088,0.781462,0.816624
+pavia_university,block,LLM-MRG,1,95.287432,92.364765,0.930387,0.925611
+pavia_university,block,LLM-MRG,2,93.711510,94.834351,0.917041,0.935505
+pavia_university,block,LLM-MRG,3,89.020619,92.520614,0.855545,0.885024
+pavia_university,block,LLM-MRG,4,86.957566,86.948968,0.830016,0.842312
+pavia_university,block,LLM-MRG,5,91.984171,87.320001,0.894074,0.860016
+pavia_university,block,LLM-MRG,6,88.312312,86.956668,0.843113,0.828802
+pavia_university,block,LLM-MRG,7,93.076400,93.838843,0.906172,0.941422
+pavia_university,block,LLM-MRG,8,94.958848,93.509462,0.931852,0.936699
+pavia_university,block,LLM-MRG,9,94.355985,90.831064,0.923479,0.921236
+pavia_university,block,LLM-MRG,10,72.808424,85.804073,0.663870,0.783542
+pavia_university,block,LLM-MRG,11,89.436661,88.758307,0.860087,0.889405
+pavia_university,block,LLM-MRG,12,80.710599,82.797647,0.744864,0.733484
+pavia_university,block,LLM-MRG,13,89.930284,90.467944,0.866438,0.899769
+pavia_university,block,LLM-MRG,14,85.305746,87.591412,0.801793,0.871602
+pavia_university,block,LLM-MRG,15,83.070525,91.377444,0.783759,0.857340
+pavia_university,block,LLM-MRG,16,90.660230,85.795011,0.873604,0.855487
+pavia_university,block,LLM-MRG,17,81.992360,88.807850,0.774522,0.835573
+pavia_university,block,LLM-MRG,18,87.298345,87.392017,0.822644,0.842046
+pavia_university,block,LLM-MRG,19,85.723213,76.297855,0.802435,0.771166
+pavia_university,block,LLM-MRG,20,95.637365,87.606304,0.934043,0.898292
+pavia_university,block,LLM-MRG,21,82.458721,80.962870,0.768817,0.758917
+pavia_university,block,LLM-MRG,22,88.302109,78.297876,0.833739,0.768804
+pavia_university,block,LLM-MRG,23,84.317585,85.186031,0.789175,0.791598
+pavia_university,block,LLM-MRG,24,86.537960,84.284063,0.804544,0.843570
+pavia_university,block,LLM-MRG,25,96.253686,93.041677,0.949587,0.943399
+pavia_university,block,LLM-MRG,26,88.052002,84.757435,0.827330,0.817040
+pavia_university,block,LLM-MRG,27,77.040893,89.596884,0.714379,0.826325
+pavia_university,block,LLM-MRG,28,74.150932,87.288512,0.675192,0.809324
+pavia_university,block,LLM-MRG,29,81.894498,88.082571,0.759180,0.813580
+pavia_university,block,LLM-S3,0,81.929485,82.340548,0.761358,0.799892
+pavia_university,block,LLM-S3,1,93.468242,89.769130,0.903468,0.898218
+pavia_university,block,LLM-S3,2,92.101078,94.979350,0.896727,0.922469
+pavia_university,block,LLM-S3,3,89.369315,91.123136,0.859623,0.886205
+pavia_university,block,LLM-S3,4,86.054258,87.703079,0.819233,0.846367
+pavia_university,block,LLM-S3,5,90.698749,86.347166,0.877732,0.847148
+pavia_university,block,LLM-S3,6,85.291291,85.271766,0.804737,0.789047
+pavia_university,block,LLM-S3,7,90.130319,92.731553,0.868315,0.911836
+pavia_university,block,LLM-S3,8,95.993706,95.915352,0.946017,0.951255
+pavia_university,block,LLM-S3,9,96.125178,93.342950,0.947553,0.943934
+pavia_university,block,LLM-S3,10,74.708748,88.625689,0.685302,0.794914
+pavia_university,block,LLM-S3,11,87.329247,86.363885,0.831915,0.861531
+pavia_university,block,LLM-S3,12,84.788741,87.599788,0.796662,0.801169
+pavia_university,block,LLM-S3,13,81.176777,87.412714,0.760075,0.847175
+pavia_university,block,LLM-S3,14,84.526592,87.318005,0.792128,0.859486
+pavia_university,block,LLM-S3,15,79.503905,89.733730,0.742573,0.824824
+pavia_university,block,LLM-S3,16,88.346310,83.395364,0.842721,0.829619
+pavia_university,block,LLM-S3,17,80.563413,87.412351,0.757565,0.805259
+pavia_university,block,LLM-S3,18,83.241016,85.458545,0.770688,0.813453
+pavia_university,block,LLM-S3,19,86.016936,79.585584,0.808397,0.792682
+pavia_university,block,LLM-S3,20,94.456120,86.475261,0.916166,0.884432
+pavia_university,block,LLM-S3,21,79.690784,78.589903,0.735218,0.716743
+pavia_university,block,LLM-S3,22,86.691831,76.631545,0.811274,0.751999
+pavia_university,block,LLM-S3,23,75.128109,79.373185,0.672029,0.727351
+pavia_university,block,LLM-S3,24,84.886885,85.164532,0.785297,0.837509
+pavia_university,block,LLM-S3,25,96.467596,94.770376,0.952498,0.953823
+pavia_university,block,LLM-S3,26,83.193336,79.790910,0.758126,0.766207
+pavia_university,block,LLM-S3,27,78.566514,89.746757,0.731769,0.830306
+pavia_university,block,LLM-S3,28,70.549557,84.730404,0.635184,0.765935
+pavia_university,block,LLM-S3,29,77.214896,83.533233,0.697079,0.764940
+salinas_valley,random,Baseline MRG,0,92.668508,95.917830,0.918172,0.961488
+salinas_valley,random,Baseline MRG,1,92.408616,95.865579,0.915278,0.959788
+salinas_valley,random,Baseline MRG,2,92.572406,96.011332,0.917092,0.961286
+salinas_valley,random,Baseline MRG,3,92.528670,95.945904,0.916606,0.961050
+salinas_valley,random,Baseline MRG,4,92.509303,95.831725,0.916363,0.960081
+salinas_valley,random,Baseline MRG,5,92.420923,95.801746,0.915397,0.959753
+salinas_valley,random,Baseline MRG,6,92.705791,96.113990,0.918585,0.962652
+salinas_valley,random,Baseline MRG,7,92.382104,95.833831,0.914947,0.960483
+salinas_valley,random,Baseline MRG,8,92.622165,95.950960,0.917633,0.960960
+salinas_valley,random,Baseline MRG,9,92.597746,96.012787,0.917384,0.961564
+salinas_valley,random,Baseline MRG,10,92.605272,95.941895,0.917436,0.961270
+salinas_valley,random,Baseline MRG,11,92.266113,95.616153,0.913631,0.958496
+salinas_valley,random,Baseline MRG,12,92.625719,96.187679,0.917693,0.963352
+salinas_valley,random,Baseline MRG,13,92.628337,96.104685,0.917732,0.963017
+salinas_valley,random,Baseline MRG,14,92.351023,95.766004,0.914663,0.958648
+salinas_valley,random,Baseline MRG,15,92.425936,95.894439,0.915421,0.961719
+salinas_valley,random,Baseline MRG,16,92.466597,95.845356,0.915900,0.960366
+salinas_valley,random,Baseline MRG,17,92.558118,95.939889,0.916910,0.960530
+salinas_valley,random,Baseline MRG,18,92.641690,95.963355,0.917853,0.960825
+salinas_valley,random,Baseline MRG,19,92.483347,95.776500,0.916101,0.959585
+salinas_valley,random,Baseline MRG,20,92.236110,95.815523,0.913343,0.959800
+salinas_valley,random,Baseline MRG,21,92.550718,96.105845,0.916838,0.963118
+salinas_valley,random,Baseline MRG,22,92.229221,95.620968,0.913272,0.957903
+salinas_valley,random,Baseline MRG,23,92.262774,95.770963,0.913628,0.958840
+salinas_valley,random,Baseline MRG,24,92.679145,95.948412,0.918301,0.961211
+salinas_valley,random,Baseline MRG,25,92.285753,95.716175,0.913856,0.959233
+salinas_valley,random,Baseline MRG,26,92.324897,95.650821,0.914279,0.958311
+salinas_valley,random,Baseline MRG,27,92.456533,95.935558,0.915780,0.960633
+salinas_valley,random,Baseline MRG,28,92.730383,95.862775,0.918841,0.960335
+salinas_valley,random,Baseline MRG,29,92.368571,95.763439,0.914780,0.959843
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",0,91.043345,94.267093,0.899974,0.945523
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",1,90.628850,94.180025,0.895346,0.942851
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",2,90.702395,94.062749,0.896138,0.944363
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",3,90.875721,93.964797,0.898087,0.943115
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",4,90.461405,93.769601,0.893421,0.940835
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",5,90.864485,94.090939,0.897914,0.944619
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",6,91.013389,94.324362,0.899557,0.946498
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",7,90.775935,93.853573,0.896946,0.944044
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",8,90.938541,94.503106,0.898804,0.946341
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",9,91.046581,94.266393,0.899997,0.946273
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",10,90.964282,94.155400,0.899001,0.945612
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",11,90.879442,94.230337,0.898130,0.945464
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",12,90.871133,94.513984,0.898044,0.947361
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",13,90.652521,93.945709,0.895558,0.943935
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",14,90.823052,94.172596,0.897538,0.944671
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",15,90.615093,93.930342,0.895122,0.944373
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",16,90.808974,94.334447,0.897363,0.945792
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",17,90.783200,94.035281,0.897091,0.943449
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",18,90.754769,93.908037,0.896705,0.942983
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",19,90.612738,93.823464,0.895128,0.941921
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",20,90.698841,93.906373,0.896088,0.943531
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",21,90.836563,94.022578,0.897611,0.944751
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",22,90.752659,93.990716,0.896708,0.944005
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",23,90.814325,94.330700,0.897443,0.945084
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",24,90.718406,94.027850,0.896326,0.943723
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",25,90.613307,94.100029,0.895100,0.943731
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",26,90.578999,93.903599,0.894748,0.942269
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",27,90.825081,94.354017,0.897514,0.945465
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",28,90.517792,93.579779,0.894059,0.939822
+salinas_valley,random,"Baseline MRG, SVM of LLM-MRG",29,90.788003,94.201153,0.897040,0.945280
+salinas_valley,random,"DoE smac, thesis design",0,95.608409,97.631849,0.951080,0.976091
+salinas_valley,random,"DoE smac, thesis design",1,95.584813,97.418153,0.950823,0.974344
+salinas_valley,random,"DoE smac, thesis design",2,95.680730,97.513608,0.951878,0.975345
+salinas_valley,random,"DoE smac, thesis design",3,95.431021,97.444963,0.949076,0.975932
+salinas_valley,random,"DoE smac, thesis design",4,95.691879,97.598542,0.951992,0.977340
+salinas_valley,random,"DoE smac, thesis design",5,95.650189,97.573521,0.951546,0.975265
+salinas_valley,random,"DoE smac, thesis design",6,95.506694,97.590283,0.949934,0.975948
+salinas_valley,random,"DoE smac, thesis design",7,95.505464,97.651368,0.949918,0.976976
+salinas_valley,random,"DoE smac, thesis design",8,95.585618,97.255226,0.950823,0.972645
+salinas_valley,random,"DoE smac, thesis design",9,95.451435,97.481407,0.949314,0.975107
+salinas_valley,random,"DoE smac, thesis design",10,95.727491,97.473019,0.952395,0.975430
+salinas_valley,random,"DoE smac, thesis design",11,95.110158,96.722299,0.945493,0.969025
+salinas_valley,random,"DoE smac, thesis design",12,95.402482,97.371077,0.948771,0.974706
+salinas_valley,random,"DoE smac, thesis design",13,95.519051,97.564349,0.950058,0.977033
+salinas_valley,random,"DoE smac, thesis design",14,95.687473,97.712236,0.951975,0.976777
+salinas_valley,random,"DoE smac, thesis design",15,95.326932,97.236887,0.947900,0.973989
+salinas_valley,random,"DoE smac, thesis design",16,95.521912,97.338376,0.950111,0.974743
+salinas_valley,random,"DoE smac, thesis design",17,95.441790,97.280499,0.949205,0.972724
+salinas_valley,random,"DoE smac, thesis design",18,95.530255,97.452050,0.950200,0.975069
+salinas_valley,random,"DoE smac, thesis design",19,95.661100,97.490699,0.951664,0.974878
+salinas_valley,random,"DoE smac, thesis design",20,95.433811,97.574298,0.949128,0.975490
+salinas_valley,random,"DoE smac, thesis design",21,95.776157,97.626714,0.952933,0.977576
+salinas_valley,random,"DoE smac, thesis design",22,95.364919,97.214789,0.948353,0.972701
+salinas_valley,random,"DoE smac, thesis design",23,95.711679,97.760320,0.952241,0.976903
+salinas_valley,random,"DoE smac, thesis design",24,95.282825,97.297817,0.947430,0.973090
+salinas_valley,random,"DoE smac, thesis design",25,95.461805,97.503144,0.949408,0.975818
+salinas_valley,random,"DoE smac, thesis design",26,95.239291,97.150512,0.946936,0.972645
+salinas_valley,random,"DoE smac, thesis design",27,95.625884,97.782761,0.951266,0.977023
+salinas_valley,random,"DoE smac, thesis design",28,95.378650,97.387047,0.948506,0.974026
+salinas_valley,random,"DoE smac, thesis design",29,95.627780,97.350587,0.951272,0.975217
+salinas_valley,random,LLM-S1,0,99.762617,99.538480,0.997357,0.995330
+salinas_valley,random,LLM-S1,1,99.698809,99.467451,0.996647,0.993891
+salinas_valley,random,LLM-S1,2,99.653364,99.414056,0.996140,0.994040
+salinas_valley,random,LLM-S1,3,99.623812,99.206473,0.995811,0.992582
+salinas_valley,random,LLM-S1,4,99.767129,99.576576,0.997407,0.995704
+salinas_valley,random,LLM-S1,5,99.726140,99.518192,0.996950,0.995181
+salinas_valley,random,LLM-S1,6,99.806126,99.645081,0.997841,0.995967
+salinas_valley,random,LLM-S1,7,99.746755,99.500569,0.997180,0.994973
+salinas_valley,random,LLM-S1,8,99.749053,99.545250,0.997206,0.995484
+salinas_valley,random,LLM-S1,9,99.765044,99.548119,0.997384,0.995686
+salinas_valley,random,LLM-S1,10,99.691886,99.363933,0.996568,0.993436
+salinas_valley,random,LLM-S1,11,99.717192,99.520424,0.996851,0.994841
+salinas_valley,random,LLM-S1,12,99.735329,99.483063,0.997053,0.994988
+salinas_valley,random,LLM-S1,13,99.753593,99.441232,0.997256,0.994869
+salinas_valley,random,LLM-S1,14,99.719492,99.497102,0.996877,0.995110
+salinas_valley,random,LLM-S1,15,99.815267,99.659540,0.997943,0.996512
+salinas_valley,random,LLM-S1,16,99.687628,99.381927,0.996522,0.994463
+salinas_valley,random,LLM-S1,17,99.705701,99.423433,0.996723,0.994203
+salinas_valley,random,LLM-S1,18,99.739892,99.492219,0.997104,0.994584
+salinas_valley,random,LLM-S1,19,99.714846,99.502769,0.996825,0.994837
+salinas_valley,random,LLM-S1,20,99.662440,99.365305,0.996241,0.993597
+salinas_valley,random,LLM-S1,21,99.774333,99.599194,0.997487,0.996056
+salinas_valley,random,LLM-S1,22,99.671368,99.357951,0.996341,0.993849
+salinas_valley,random,LLM-S1,23,99.760493,99.575060,0.997333,0.995746
+salinas_valley,random,LLM-S1,24,99.667130,99.305255,0.996293,0.992703
+salinas_valley,random,LLM-S1,25,99.705668,99.457300,0.996722,0.994013
+salinas_valley,random,LLM-S1,26,99.710158,99.370704,0.996772,0.993951
+salinas_valley,random,LLM-S1,27,99.783234,99.598178,0.997587,0.995499
+salinas_valley,random,LLM-S1,28,99.708029,99.397770,0.996749,0.993750
+salinas_valley,random,LLM-S1,29,99.701220,99.437237,0.996673,0.994473
+salinas_valley,random,LLM-MRG,0,99.942937,99.919183,0.999365,0.999151
+salinas_valley,random,LLM-MRG,1,99.949801,99.933415,0.999441,0.999129
+salinas_valley,random,LLM-MRG,2,99.933865,99.877003,0.999264,0.998885
+salinas_valley,random,LLM-MRG,3,99.908803,99.838454,0.998984,0.998586
+salinas_valley,random,LLM-MRG,4,99.933791,99.887780,0.999263,0.998986
+salinas_valley,random,LLM-MRG,5,99.913278,99.844874,0.999034,0.998672
+salinas_valley,random,LLM-MRG,6,99.904204,99.854972,0.998933,0.998613
+salinas_valley,random,LLM-MRG,7,99.945244,99.903548,0.999390,0.999091
+salinas_valley,random,LLM-MRG,8,99.924716,99.849649,0.999162,0.998656
+salinas_valley,random,LLM-MRG,9,99.931566,99.873276,0.999238,0.998879
+salinas_valley,random,LLM-MRG,10,99.904142,99.782701,0.998932,0.998224
+salinas_valley,random,LLM-MRG,11,99.883684,99.736300,0.998705,0.997956
+salinas_valley,random,LLM-MRG,12,99.947522,99.927872,0.999416,0.999125
+salinas_valley,random,LLM-MRG,13,99.936117,99.863412,0.999289,0.998872
+salinas_valley,random,LLM-MRG,14,99.920181,99.867058,0.999111,0.998777
+salinas_valley,random,LLM-MRG,15,99.947545,99.921858,0.999416,0.999065
+salinas_valley,random,LLM-MRG,16,99.938438,99.862516,0.999314,0.998882
+salinas_valley,random,LLM-MRG,17,99.931558,99.877824,0.999238,0.998796
+salinas_valley,random,LLM-MRG,18,99.915579,99.823796,0.999060,0.998494
+salinas_valley,random,LLM-MRG,19,99.924719,99.836306,0.999162,0.998588
+salinas_valley,random,LLM-MRG,20,99.940699,99.898839,0.999340,0.998979
+salinas_valley,random,LLM-MRG,21,99.913380,99.849364,0.999035,0.998539
+salinas_valley,random,LLM-MRG,22,99.931535,99.875098,0.999238,0.998857
+salinas_valley,random,LLM-MRG,23,99.956661,99.931584,0.999517,0.999250
+salinas_valley,random,LLM-MRG,24,99.913363,99.811013,0.999035,0.998333
+salinas_valley,random,LLM-MRG,25,99.899608,99.862726,0.998882,0.998579
+salinas_valley,random,LLM-MRG,26,99.915558,99.889142,0.999060,0.998982
+salinas_valley,random,LLM-MRG,27,99.915575,99.844634,0.999060,0.998467
+salinas_valley,random,LLM-MRG,28,99.883668,99.741338,0.998705,0.997804
+salinas_valley,random,LLM-MRG,29,99.899646,99.765006,0.998883,0.998162
+salinas_valley,random,LLM-S3,0,99.758052,99.557665,0.997306,0.995591
+salinas_valley,random,LLM-S3,1,99.812896,99.599813,0.997917,0.996216
+salinas_valley,random,LLM-S3,2,99.760547,99.540488,0.997334,0.995504
+salinas_valley,random,LLM-S3,3,99.778847,99.565556,0.997537,0.995379
+salinas_valley,random,LLM-S3,4,99.824205,99.600226,0.998043,0.996302
+salinas_valley,random,LLM-S3,5,99.682779,99.411227,0.996467,0.994311
+salinas_valley,random,LLM-S3,6,99.721734,99.560617,0.996901,0.995397
+salinas_valley,random,LLM-S3,7,99.689717,99.481622,0.996545,0.994548
+salinas_valley,random,LLM-S3,8,99.726240,99.481906,0.996952,0.994806
+salinas_valley,random,LLM-S3,9,99.744514,99.468541,0.997155,0.994956
+salinas_valley,random,LLM-S3,10,99.732968,99.457005,0.997026,0.994620
+salinas_valley,random,LLM-S3,11,99.771929,99.570045,0.997460,0.995609
+salinas_valley,random,LLM-S3,12,99.828877,99.645880,0.998094,0.996373
+salinas_valley,random,LLM-S3,13,99.765001,99.515912,0.997383,0.995317
+salinas_valley,random,LLM-S3,14,99.771945,99.569780,0.997461,0.995811
+salinas_valley,random,LLM-S3,15,99.769654,99.598252,0.997435,0.995726
+salinas_valley,random,LLM-S3,16,99.801633,99.527621,0.997791,0.995616
+salinas_valley,random,LLM-S3,17,99.831177,99.689150,0.998120,0.996738
+salinas_valley,random,LLM-S3,18,99.726202,99.529123,0.996952,0.994980
+salinas_valley,random,LLM-S3,19,99.787846,99.508573,0.997638,0.995213
+salinas_valley,random,LLM-S3,20,99.815254,99.643439,0.997943,0.996516
+salinas_valley,random,LLM-S3,21,99.767495,99.555961,0.997411,0.995681
+salinas_valley,random,LLM-S3,22,99.671368,99.404397,0.996341,0.994124
+salinas_valley,random,LLM-S3,23,99.767336,99.568209,0.997409,0.995838
+salinas_valley,random,LLM-S3,24,99.840405,99.677565,0.998223,0.996825
+salinas_valley,random,LLM-S3,25,99.671443,99.432850,0.996341,0.994573
+salinas_valley,random,LLM-S3,26,99.762649,99.497831,0.997357,0.995583
+salinas_valley,random,LLM-S3,27,99.822023,99.618473,0.998018,0.996335
+salinas_valley,random,LLM-S3,28,99.760493,99.515473,0.997333,0.994959
+salinas_valley,random,LLM-S3,29,99.808416,99.639147,0.997867,0.996378
+salinas_valley,block,Baseline MRG,0,83.260999,87.083396,0.805344,0.872202
+salinas_valley,block,Baseline MRG,1,74.516806,87.019883,0.708891,0.847893
+salinas_valley,block,Baseline MRG,2,86.663313,90.774760,0.850681,0.910338
+salinas_valley,block,Baseline MRG,3,97.179251,96.040997,0.967643,0.956710
+salinas_valley,block,Baseline MRG,4,83.930441,89.535452,0.820208,0.897664
+salinas_valley,block,Baseline MRG,5,88.577597,93.140941,0.870208,0.925517
+salinas_valley,block,Baseline MRG,6,78.616470,82.175006,0.756467,0.819666
+salinas_valley,block,Baseline MRG,7,77.427395,85.396577,0.749649,0.833016
+salinas_valley,block,Baseline MRG,8,80.653798,88.643038,0.767822,0.871099
+salinas_valley,block,Baseline MRG,9,83.661179,91.142700,0.812339,0.908901
+salinas_valley,block,Baseline MRG,10,93.463054,92.590224,0.925375,0.895742
+salinas_valley,block,Baseline MRG,11,73.863809,78.991662,0.704172,0.750832
+salinas_valley,block,Baseline MRG,12,90.598622,88.393140,0.896147,0.851533
+salinas_valley,block,Baseline MRG,13,84.795122,89.360541,0.826062,0.885005
+salinas_valley,block,Baseline MRG,14,85.919146,94.054816,0.840425,0.929380
+salinas_valley,block,Baseline MRG,15,86.542474,90.702285,0.846014,0.904800
+salinas_valley,block,Baseline MRG,16,82.355116,87.597163,0.796237,0.861263
+salinas_valley,block,Baseline MRG,17,82.094394,89.433240,0.790176,0.884436
+salinas_valley,block,Baseline MRG,18,82.581150,88.251670,0.805064,0.878198
+salinas_valley,block,Baseline MRG,19,82.501738,87.166319,0.801013,0.872365
+salinas_valley,block,Baseline MRG,20,85.433902,93.195966,0.829381,0.922427
+salinas_valley,block,Baseline MRG,21,84.855563,90.109115,0.830400,0.897809
+salinas_valley,block,Baseline MRG,22,84.068178,92.156366,0.821244,0.915666
+salinas_valley,block,Baseline MRG,23,74.399823,83.094065,0.716042,0.813642
+salinas_valley,block,Baseline MRG,24,79.397756,86.397554,0.771598,0.861944
+salinas_valley,block,Baseline MRG,25,83.573166,87.925871,0.815587,0.879417
+salinas_valley,block,Baseline MRG,26,84.932228,88.595373,0.831048,0.882390
+salinas_valley,block,Baseline MRG,27,76.901747,80.124553,0.723012,0.786674
+salinas_valley,block,Baseline MRG,28,83.402580,83.620766,0.808756,0.850584
+salinas_valley,block,Baseline MRG,29,85.003087,89.222757,0.827133,0.871233
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",0,78.685502,82.518411,0.750988,0.825079
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",1,71.339908,82.975429,0.672336,0.808346
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",2,81.373917,85.232117,0.790508,0.862997
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",3,95.094600,93.403328,0.943685,0.934760
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",4,79.167856,84.683054,0.766557,0.856702
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",5,82.466345,86.811472,0.800381,0.867907
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",6,75.885748,77.072649,0.723077,0.785166
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",7,71.344615,80.090127,0.682609,0.777937
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",8,76.207970,83.518885,0.712529,0.822350
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",9,76.921345,85.136841,0.733599,0.865590
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",10,84.575029,84.163492,0.823386,0.797961
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",11,70.756106,75.642102,0.667895,0.723226
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",12,87.923166,85.594377,0.866596,0.822326
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",13,79.228323,82.258451,0.761579,0.819039
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",14,80.534703,89.582345,0.779928,0.887707
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",15,79.769716,85.771724,0.769895,0.851021
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",16,75.055451,76.256210,0.709411,0.740399
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",17,71.845614,78.478578,0.667551,0.774256
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",18,77.351337,82.883772,0.746000,0.827202
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",19,77.020162,79.822742,0.738391,0.811270
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",20,78.161122,86.704278,0.745115,0.863431
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",21,78.906473,85.185594,0.764443,0.851186
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",22,78.759201,84.084352,0.759873,0.849367
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",23,70.410919,78.210102,0.670345,0.776637
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",24,76.361346,81.312646,0.736752,0.820033
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",25,82.410316,86.174397,0.801748,0.872927
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",26,80.233996,83.525728,0.776660,0.849287
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",27,73.036448,75.633224,0.675454,0.761989
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",28,82.172534,80.625399,0.793319,0.832055
+salinas_valley,block,"Baseline MRG, SVM of LLM-MRG",29,79.749677,85.209696,0.767030,0.841353
+salinas_valley,block,"DoE smac, thesis design",0,85.601225,89.561476,0.833222,0.895967
+salinas_valley,block,"DoE smac, thesis design",1,76.990875,89.411898,0.737191,0.863637
+salinas_valley,block,"DoE smac, thesis design",2,88.554506,91.415444,0.871995,0.916399
+salinas_valley,block,"DoE smac, thesis design",3,97.587555,96.300251,0.972311,0.962657
+salinas_valley,block,"DoE smac, thesis design",4,83.580740,89.021175,0.816537,0.890906
+salinas_valley,block,"DoE smac, thesis design",5,88.133096,91.042683,0.865186,0.898448
+salinas_valley,block,"DoE smac, thesis design",6,83.530166,86.900194,0.812445,0.864024
+salinas_valley,block,"DoE smac, thesis design",7,79.693574,86.810932,0.773659,0.857921
+salinas_valley,block,"DoE smac, thesis design",8,81.712329,88.214852,0.780793,0.866784
+salinas_valley,block,"DoE smac, thesis design",9,83.734346,91.838642,0.814424,0.904489
+salinas_valley,block,"DoE smac, thesis design",10,91.200799,89.563050,0.899638,0.851888
+salinas_valley,block,"DoE smac, thesis design",11,75.054588,80.877488,0.717585,0.785499
+salinas_valley,block,"DoE smac, thesis design",12,92.629821,90.703100,0.918550,0.887671
+salinas_valley,block,"DoE smac, thesis design",13,88.303940,92.504815,0.866053,0.925655
+salinas_valley,block,"DoE smac, thesis design",14,87.048906,93.832666,0.853130,0.929587
+salinas_valley,block,"DoE smac, thesis design",15,87.771828,91.599762,0.860081,0.913572
+salinas_valley,block,"DoE smac, thesis design",16,86.538133,89.110272,0.844227,0.880032
+salinas_valley,block,"DoE smac, thesis design",17,85.094036,89.710719,0.825755,0.899483
+salinas_valley,block,"DoE smac, thesis design",18,86.179399,90.464003,0.845229,0.893547
+salinas_valley,block,"DoE smac, thesis design",19,85.063372,88.050424,0.829826,0.883467
+salinas_valley,block,"DoE smac, thesis design",20,87.601948,93.227727,0.854295,0.925332
+salinas_valley,block,"DoE smac, thesis design",21,86.385737,90.453074,0.847306,0.900908
+salinas_valley,block,"DoE smac, thesis design",22,86.826596,92.612329,0.852263,0.918788
+salinas_valley,block,"DoE smac, thesis design",23,73.557858,86.709518,0.707620,0.836500
+salinas_valley,block,"DoE smac, thesis design",24,81.566293,88.151101,0.795668,0.872502
+salinas_valley,block,"DoE smac, thesis design",25,85.447912,89.282054,0.836482,0.897564
+salinas_valley,block,"DoE smac, thesis design",26,86.049547,88.377959,0.843649,0.876674
+salinas_valley,block,"DoE smac, thesis design",27,78.401764,80.141684,0.740943,0.791836
+salinas_valley,block,"DoE smac, thesis design",28,87.849880,89.721348,0.860351,0.902725
+salinas_valley,block,"DoE smac, thesis design",29,86.142448,88.141543,0.840188,0.865476
+salinas_valley,block,LLM-S1,0,95.058577,94.722030,0.942629,0.953649
+salinas_valley,block,LLM-S1,1,96.162784,97.507539,0.954867,0.975880
+salinas_valley,block,LLM-S1,2,94.196071,95.873822,0.935302,0.959677
+salinas_valley,block,LLM-S1,3,99.048249,98.635996,0.989085,0.983218
+salinas_valley,block,LLM-S1,4,89.787325,93.334816,0.885464,0.937175
+salinas_valley,block,LLM-S1,5,93.967488,96.452684,0.931253,0.962093
+salinas_valley,block,LLM-S1,6,91.671565,94.137085,0.905196,0.950368
+salinas_valley,block,LLM-S1,7,89.801052,91.351859,0.885601,0.909355
+salinas_valley,block,LLM-S1,8,93.079078,96.377899,0.917685,0.964403
+salinas_valley,block,LLM-S1,9,97.852821,97.525350,0.975119,0.976607
+salinas_valley,block,LLM-S1,10,89.646367,90.693380,0.882229,0.856699
+salinas_valley,block,LLM-S1,11,92.103793,93.616615,0.910232,0.935674
+salinas_valley,block,LLM-S1,12,95.952516,94.398348,0.955243,0.940850
+salinas_valley,block,LLM-S1,13,96.449129,96.901362,0.959397,0.965357
+salinas_valley,block,LLM-S1,14,94.276380,97.798265,0.934959,0.968897
+salinas_valley,block,LLM-S1,15,93.450989,95.989200,0.925200,0.960038
+salinas_valley,block,LLM-S1,16,93.769550,95.520151,0.928032,0.950098
+salinas_valley,block,LLM-S1,17,91.120105,95.236003,0.896195,0.953997
+salinas_valley,block,LLM-S1,18,95.144444,96.988593,0.945347,0.966404
+salinas_valley,block,LLM-S1,19,93.783090,93.828490,0.928800,0.941306
+salinas_valley,block,LLM-S1,20,89.476618,95.671923,0.876345,0.951719
+salinas_valley,block,LLM-S1,21,94.916103,96.168697,0.942698,0.959109
+salinas_valley,block,LLM-S1,22,98.332233,98.212791,0.981169,0.979418
+salinas_valley,block,LLM-S1,23,87.161864,95.158780,0.856557,0.939324
+salinas_valley,block,LLM-S1,24,87.078086,91.157002,0.856367,0.874915
+salinas_valley,block,LLM-S1,25,95.938893,96.790673,0.954254,0.966135
+salinas_valley,block,LLM-S1,26,92.668743,93.651240,0.918044,0.931872
+salinas_valley,block,LLM-S1,27,92.256038,89.373275,0.907406,0.887676
+salinas_valley,block,LLM-S1,28,95.498032,95.243268,0.948290,0.953602
+salinas_valley,block,LLM-S1,29,91.923444,94.497699,0.906730,0.934231
+salinas_valley,block,LLM-MRG,0,92.831816,89.241883,0.916733,0.894603
+salinas_valley,block,LLM-MRG,1,96.378167,98.371840,0.957643,0.979004
+salinas_valley,block,LLM-MRG,2,96.633813,96.278729,0.962501,0.967723
+salinas_valley,block,LLM-MRG,3,99.307033,99.056295,0.992054,0.987959
+salinas_valley,block,LLM-MRG,4,89.428109,92.872797,0.881410,0.930537
+salinas_valley,block,LLM-MRG,5,97.493015,98.339693,0.971528,0.979947
+salinas_valley,block,LLM-MRG,6,90.530647,93.942562,0.892396,0.945913
+salinas_valley,block,LLM-MRG,7,91.330894,92.088904,0.902899,0.903488
+salinas_valley,block,LLM-MRG,8,95.127646,97.099049,0.942046,0.972783
+salinas_valley,block,LLM-MRG,9,97.852821,97.826305,0.975167,0.978924
+salinas_valley,block,LLM-MRG,10,96.982735,96.352915,0.965498,0.948852
+salinas_valley,block,LLM-MRG,11,89.666379,89.020435,0.882813,0.875619
+salinas_valley,block,LLM-MRG,12,95.123333,93.795530,0.946074,0.931427
+salinas_valley,block,LLM-MRG,13,97.571425,97.610996,0.972208,0.977199
+salinas_valley,block,LLM-MRG,14,94.877422,97.791314,0.941589,0.972947
+salinas_valley,block,LLM-MRG,15,94.838726,96.440860,0.941217,0.963247
+salinas_valley,block,LLM-MRG,16,98.433146,98.023254,0.981838,0.979664
+salinas_valley,block,LLM-MRG,17,95.774313,97.750825,0.950781,0.979482
+salinas_valley,block,LLM-MRG,18,94.814217,97.101333,0.941729,0.968235
+salinas_valley,block,LLM-MRG,19,96.491791,95.295116,0.959669,0.960134
+salinas_valley,block,LLM-MRG,20,94.246905,97.302469,0.932142,0.965758
+salinas_valley,block,LLM-MRG,21,95.607303,96.859074,0.950539,0.963901
+salinas_valley,block,LLM-MRG,22,98.175727,97.883543,0.979397,0.978847
+salinas_valley,block,LLM-MRG,23,86.076882,94.592705,0.844597,0.932588
+salinas_valley,block,LLM-MRG,24,97.861232,97.574938,0.976055,0.976833
+salinas_valley,block,LLM-MRG,25,96.926936,97.257723,0.965348,0.973426
+salinas_valley,block,LLM-MRG,26,96.343530,96.043554,0.959192,0.958730
+salinas_valley,block,LLM-MRG,27,89.509905,87.841277,0.874038,0.875726
+salinas_valley,block,LLM-MRG,28,97.132626,96.300189,0.967049,0.964115
+salinas_valley,block,LLM-MRG,29,93.927148,95.011502,0.929717,0.943125
+salinas_valley,block,LLM-S3,0,97.262644,96.230806,0.968360,0.955174
+salinas_valley,block,LLM-S3,1,90.313439,96.002168,0.887626,0.948695
+salinas_valley,block,LLM-S3,2,98.076791,97.790060,0.978612,0.976730
+salinas_valley,block,LLM-S3,3,99.192018,98.890500,0.990734,0.986480
+salinas_valley,block,LLM-S3,4,91.573889,94.462264,0.905583,0.943484
+salinas_valley,block,LLM-S3,5,98.026416,97.683042,0.977581,0.974401
+salinas_valley,block,LLM-S3,6,91.129162,94.414110,0.899325,0.945762
+salinas_valley,block,LLM-S3,7,91.150240,92.722946,0.901282,0.904370
+salinas_valley,block,LLM-S3,8,96.590909,97.880719,0.959516,0.978707
+salinas_valley,block,LLM-S3,9,97.205572,97.580784,0.967703,0.973650
+salinas_valley,block,LLM-S3,10,97.887637,97.157259,0.975827,0.958906
+salinas_valley,block,LLM-S3,11,89.638450,88.583084,0.882335,0.874010
+salinas_valley,block,LLM-S3,12,95.725833,93.822541,0.952730,0.938162
+salinas_valley,block,LLM-S3,13,98.394092,98.186095,0.981642,0.981715
+salinas_valley,block,LLM-S3,14,96.471058,98.109837,0.959714,0.977654
+salinas_valley,block,LLM-S3,15,95.643211,97.014777,0.950478,0.965718
+salinas_valley,block,LLM-S3,16,98.609452,97.945185,0.983888,0.978798
+salinas_valley,block,LLM-S3,17,96.530175,97.999254,0.959580,0.982244
+salinas_valley,block,LLM-S3,18,97.096451,96.789160,0.967282,0.961098
+salinas_valley,block,LLM-S3,19,97.301995,96.489401,0.969056,0.968982
+salinas_valley,block,LLM-S3,20,96.083436,97.965425,0.953833,0.972580
+salinas_valley,block,LLM-S3,21,97.011155,97.754968,0.966365,0.971557
+salinas_valley,block,LLM-S3,22,97.645074,97.555200,0.973405,0.974784
+salinas_valley,block,LLM-S3,23,87.061220,95.147683,0.855473,0.938753
+salinas_valley,block,LLM-S3,24,97.920769,97.266233,0.976764,0.968734
+salinas_valley,block,LLM-S3,25,96.744528,97.204454,0.963295,0.971597
+salinas_valley,block,LLM-S3,26,97.891290,97.683315,0.976511,0.971738
+salinas_valley,block,LLM-S3,27,92.720409,90.020575,0.912353,0.900793
+salinas_valley,block,LLM-S3,28,97.077958,96.616725,0.966440,0.966761
+salinas_valley,block,LLM-S3,29,95.450974,96.978198,0.947386,0.962151
+botswana,random,Baseline MRG,0,87.703985,88.014955,0.866793,0.882680
+botswana,random,Baseline MRG,1,90.860625,91.455746,0.900961,0.914507
+botswana,random,Baseline MRG,2,90.041809,90.749395,0.892132,0.906493
+botswana,random,Baseline MRG,3,89.015152,89.868913,0.881026,0.896703
+botswana,random,Baseline MRG,4,91.698256,92.439316,0.910088,0.922081
+botswana,random,Baseline MRG,5,90.698557,91.299748,0.899198,0.911174
+botswana,random,Baseline MRG,6,90.041809,90.620140,0.892116,0.906288
+botswana,random,Baseline MRG,7,90.649943,91.001307,0.898702,0.910318
+botswana,random,Baseline MRG,8,90.353209,91.503009,0.895519,0.911056
+botswana,random,Baseline MRG,9,90.201291,90.570832,0.893830,0.906819
+botswana,random,Baseline MRG,10,89.205625,89.975439,0.883062,0.897081
+botswana,random,Baseline MRG,11,87.328767,87.028283,0.862671,0.874426
+botswana,random,Baseline MRG,12,88.757622,89.279698,0.878168,0.893043
+botswana,random,Baseline MRG,13,89.334862,89.625816,0.884437,0.897988
+botswana,random,Baseline MRG,14,90.167046,91.078986,0.893520,0.907218
+botswana,random,Baseline MRG,15,87.978764,88.824750,0.869820,0.886586
+botswana,random,Baseline MRG,16,88.669202,88.195468,0.877182,0.887644
+botswana,random,Baseline MRG,17,89.912780,90.818035,0.890713,0.904887
+botswana,random,Baseline MRG,18,90.022848,90.971136,0.891966,0.904548
+botswana,random,Baseline MRG,19,89.487666,90.074428,0.886128,0.899038
+botswana,random,Baseline MRG,20,90.410959,90.443584,0.896069,0.907539
+botswana,random,Baseline MRG,21,89.501712,90.250019,0.886256,0.901434
+botswana,random,Baseline MRG,22,87.537994,88.147560,0.864965,0.881468
+botswana,random,Baseline MRG,23,88.960792,89.559980,0.880396,0.895161
+botswana,random,Baseline MRG,24,89.341454,89.934157,0.884499,0.900132
+botswana,random,Baseline MRG,25,90.064713,90.811953,0.892358,0.908074
+botswana,random,Baseline MRG,26,88.420653,89.156288,0.874600,0.889861
+botswana,random,Baseline MRG,27,89.555640,89.915202,0.886855,0.900446
+botswana,random,Baseline MRG,28,87.864998,87.592401,0.868498,0.882182
+botswana,random,Baseline MRG,29,89.255885,89.744598,0.883584,0.897013
+botswana,random,"Baseline MRG, SVM of LLM-MRG",0,80.759013,81.597270,0.791530,0.816710
+botswana,random,"Baseline MRG, SVM of LLM-MRG",1,85.681645,86.398338,0.844783,0.867928
+botswana,random,"Baseline MRG, SVM of LLM-MRG",2,83.846446,84.797937,0.825005,0.848174
+botswana,random,"Baseline MRG, SVM of LLM-MRG",3,81.287879,82.424998,0.797125,0.831028
+botswana,random,"Baseline MRG, SVM of LLM-MRG",4,82.638362,82.867594,0.811665,0.840621
+botswana,random,"Baseline MRG, SVM of LLM-MRG",5,84.776006,85.072019,0.834957,0.854749
+botswana,random,"Baseline MRG, SVM of LLM-MRG",6,84.454580,84.856227,0.831485,0.854436
+botswana,random,"Baseline MRG, SVM of LLM-MRG",7,83.542379,83.756810,0.821610,0.842151
+botswana,random,"Baseline MRG, SVM of LLM-MRG",8,84.504368,85.107583,0.832011,0.856573
+botswana,random,"Baseline MRG, SVM of LLM-MRG",9,83.858716,84.409590,0.825023,0.849586
+botswana,random,"Baseline MRG, SVM of LLM-MRG",10,82.174078,82.610234,0.806729,0.830391
+botswana,random,"Baseline MRG, SVM of LLM-MRG",11,83.219178,83.975209,0.818126,0.842700
+botswana,random,"Baseline MRG, SVM of LLM-MRG",12,82.812500,84.054774,0.813861,0.836691
+botswana,random,"Baseline MRG, SVM of LLM-MRG",13,82.224771,82.609106,0.807397,0.826512
+botswana,random,"Baseline MRG, SVM of LLM-MRG",14,82.080486,82.683324,0.805883,0.830307
+botswana,random,"Baseline MRG, SVM of LLM-MRG",15,83.466060,84.926146,0.821025,0.843776
+botswana,random,"Baseline MRG, SVM of LLM-MRG",16,82.433460,81.924485,0.809541,0.825882
+botswana,random,"Baseline MRG, SVM of LLM-MRG",17,83.428138,84.416311,0.820371,0.843774
+botswana,random,"Baseline MRG, SVM of LLM-MRG",18,82.254379,82.697027,0.807644,0.831016
+botswana,random,"Baseline MRG, SVM of LLM-MRG",19,85.540797,86.637685,0.843405,0.861833
+botswana,random,"Baseline MRG, SVM of LLM-MRG",20,82.305936,82.889231,0.808097,0.836417
+botswana,random,"Baseline MRG, SVM of LLM-MRG",21,82.578927,83.277597,0.811113,0.836686
+botswana,random,"Baseline MRG, SVM of LLM-MRG",22,81.458967,82.258343,0.798980,0.826664
+botswana,random,"Baseline MRG, SVM of LLM-MRG",23,83.060525,83.810187,0.816422,0.839146
+botswana,random,"Baseline MRG, SVM of LLM-MRG",24,83.365055,84.388065,0.819680,0.846824
+botswana,random,"Baseline MRG, SVM of LLM-MRG",25,81.575942,82.416809,0.800255,0.828382
+botswana,random,"Baseline MRG, SVM of LLM-MRG",26,79.878512,80.961060,0.781982,0.814368
+botswana,random,"Baseline MRG, SVM of LLM-MRG",27,85.150019,85.633917,0.839000,0.860995
+botswana,random,"Baseline MRG, SVM of LLM-MRG",28,79.408419,79.472074,0.776869,0.803356
+botswana,random,"Baseline MRG, SVM of LLM-MRG",29,83.902809,84.599277,0.825535,0.847505
+botswana,random,"DoE smac, thesis design",0,91.802657,92.568362,0.911265,0.916561
+botswana,random,"DoE smac, thesis design",1,93.488195,93.163462,0.929435,0.934653
+botswana,random,"DoE smac, thesis design",2,92.816420,92.486401,0.922179,0.924401
+botswana,random,"DoE smac, thesis design",3,93.106061,93.637253,0.925343,0.933948
+botswana,random,"DoE smac, thesis design",4,92.797574,92.605415,0.921986,0.925758
+botswana,random,"DoE smac, thesis design",5,91.192103,90.944824,0.904574,0.905721
+botswana,random,"DoE smac, thesis design",6,92.474344,92.189756,0.918480,0.923464
+botswana,random,"DoE smac, thesis design",7,92.094261,92.306944,0.914387,0.919110
+botswana,random,"DoE smac, thesis design",8,92.290163,92.394933,0.916477,0.923743
+botswana,random,"DoE smac, thesis design",9,91.872389,91.636599,0.911951,0.916785
+botswana,random,"DoE smac, thesis design",10,91.638160,90.910522,0.909369,0.912416
+botswana,random,"DoE smac, thesis design",11,92.846271,92.722424,0.922527,0.924104
+botswana,random,"DoE smac, thesis design",12,92.530488,93.230059,0.919140,0.924733
+botswana,random,"DoE smac, thesis design",13,92.813456,91.854139,0.922138,0.920577
+botswana,random,"DoE smac, thesis design",14,91.723614,91.825567,0.910376,0.915940
+botswana,random,"DoE smac, thesis design",15,92.946530,92.979246,0.923601,0.930464
+botswana,random,"DoE smac, thesis design",16,92.585551,92.227721,0.919652,0.925553
+botswana,random,"DoE smac, thesis design",17,91.998483,92.274931,0.913295,0.920960
+botswana,random,"DoE smac, thesis design",18,93.564356,93.210746,0.930277,0.933341
+botswana,random,"DoE smac, thesis design",19,92.333966,92.242017,0.916970,0.920485
+botswana,random,"DoE smac, thesis design",20,91.971081,91.862106,0.913027,0.918735
+botswana,random,"DoE smac, thesis design",21,92.544694,92.443785,0.919252,0.918839
+botswana,random,"DoE smac, thesis design",22,92.363222,92.539060,0.917313,0.920708
+botswana,random,"DoE smac, thesis design",23,93.033879,92.812498,0.924538,0.925668
+botswana,random,"DoE smac, thesis design",24,93.033879,92.635648,0.924491,0.929614
+botswana,random,"DoE smac, thesis design",25,93.033879,92.598707,0.924522,0.927493
+botswana,random,"DoE smac, thesis design",26,93.014427,93.367686,0.924370,0.928969
+botswana,random,"DoE smac, thesis design",27,92.518040,92.973654,0.918976,0.926726
+botswana,random,"DoE smac, thesis design",28,93.477436,92.813541,0.929326,0.929499
+botswana,random,"DoE smac, thesis design",29,93.014427,93.296466,0.924346,0.926717
+botswana,random,LLM-S1,0,99.430740,99.526151,0.993833,0.994746
+botswana,random,LLM-S1,1,99.695354,99.738874,0.996700,0.997225
+botswana,random,LLM-S1,2,99.923983,99.934469,0.999176,0.999346
+botswana,random,LLM-S1,3,99.810606,99.840719,0.997948,0.998321
+botswana,random,LLM-S1,4,99.696740,99.747374,0.996714,0.997413
+botswana,random,LLM-S1,5,99.392559,99.449012,0.993417,0.994608
+botswana,random,LLM-S1,6,99.885975,99.906323,0.998765,0.999027
+botswana,random,LLM-S1,7,98.935766,98.423896,0.988468,0.986894
+botswana,random,LLM-S1,8,99.658185,99.615896,0.996297,0.996524
+botswana,random,LLM-S1,9,98.974554,98.461671,0.988888,0.987125
+botswana,random,LLM-S1,10,99.733941,99.678785,0.997117,0.997210
+botswana,random,LLM-S1,11,99.543379,99.622286,0.995053,0.995973
+botswana,random,LLM-S1,12,99.809451,99.839869,0.997935,0.998361
+botswana,random,LLM-S1,13,99.350153,99.439593,0.992959,0.994191
+botswana,random,LLM-S1,14,99.696279,99.756402,0.996710,0.997417
+botswana,random,LLM-S1,15,98.862344,99.014677,0.987677,0.989883
+botswana,random,LLM-S1,16,98.631179,98.930162,0.985172,0.988212
+botswana,random,LLM-S1,17,99.848312,99.806144,0.998356,0.998402
+botswana,random,LLM-S1,18,99.238385,99.079074,0.991747,0.991778
+botswana,random,LLM-S1,19,99.240987,99.325427,0.991776,0.993079
+botswana,random,LLM-S1,20,99.619482,99.676605,0.995877,0.996687
+botswana,random,LLM-S1,21,99.657665,99.719098,0.996291,0.997083
+botswana,random,LLM-S1,22,99.696049,99.756999,0.996707,0.997427
+botswana,random,LLM-S1,23,98.743814,99.011713,0.986391,0.989267
+botswana,random,LLM-S1,24,99.124477,99.285189,0.990514,0.992573
+botswana,random,LLM-S1,25,99.619338,99.644925,0.995876,0.996562
+botswana,random,LLM-S1,26,99.316629,98.741993,0.992595,0.990415
+botswana,random,LLM-S1,27,99.848082,99.868332,0.998354,0.998492
+botswana,random,LLM-S1,28,99.658703,99.646719,0.996302,0.996769
+botswana,random,LLM-S1,29,99.848140,99.877693,0.998354,0.998708
+botswana,random,LLM-MRG,0,99.089184,99.149662,0.990131,0.991508
+botswana,random,LLM-MRG,1,99.162224,99.199541,0.990924,0.991867
+botswana,random,LLM-MRG,2,99.771950,99.801175,0.997529,0.997939
+botswana,random,LLM-MRG,3,99.886364,99.901546,0.998769,0.998865
+botswana,random,LLM-MRG,4,99.658832,99.697576,0.996304,0.996677
+botswana,random,LLM-MRG,5,99.620349,99.688633,0.995886,0.996764
+botswana,random,LLM-MRG,6,99.771950,99.803399,0.997529,0.997562
+botswana,random,LLM-MRG,7,98.897758,98.274473,0.988057,0.985303
+botswana,random,LLM-MRG,8,99.544246,99.606300,0.995062,0.995758
+botswana,random,LLM-MRG,9,98.936574,98.296361,0.988477,0.985487
+botswana,random,LLM-MRG,10,99.619916,99.672257,0.995882,0.996610
+botswana,random,LLM-MRG,11,99.581431,99.663399,0.995465,0.996374
+botswana,random,LLM-MRG,12,99.657012,99.729127,0.996284,0.997042
+botswana,random,LLM-MRG,13,99.426606,99.482045,0.993788,0.994637
+botswana,random,LLM-MRG,14,99.392559,99.445537,0.993420,0.994003
+botswana,random,LLM-MRG,15,99.696625,99.745784,0.996714,0.997090
+botswana,random,LLM-MRG,16,99.391635,99.494308,0.993409,0.994421
+botswana,random,LLM-MRG,17,99.924156,99.935212,0.999178,0.999080
+botswana,random,LLM-MRG,18,99.352628,99.507492,0.992987,0.994335
+botswana,random,LLM-MRG,19,99.620493,99.674287,0.995888,0.996418
+botswana,random,LLM-MRG,20,99.847793,99.852656,0.998351,0.998566
+botswana,random,LLM-MRG,21,99.619627,99.653865,0.995879,0.996274
+botswana,random,LLM-MRG,22,99.316109,99.435526,0.992591,0.993850
+botswana,random,LLM-MRG,23,99.847735,99.851837,0.998350,0.998556
+botswana,random,LLM-MRG,24,99.429006,99.491430,0.993813,0.994637
+botswana,random,LLM-MRG,25,99.847735,99.867874,0.998350,0.998528
+botswana,random,LLM-MRG,26,98.936978,98.371403,0.988484,0.985544
+botswana,random,LLM-MRG,27,99.582226,99.671580,0.995474,0.996154
+botswana,random,LLM-MRG,28,98.862344,99.064745,0.987676,0.990231
+botswana,random,LLM-MRG,29,99.468489,99.459889,0.994241,0.994092
+botswana,random,LLM-S3,0,98.861480,98.938356,0.987668,0.986365
+botswana,random,LLM-S3,1,98.552932,98.700095,0.984332,0.981502
+botswana,random,LLM-S3,2,99.619916,99.684896,0.995883,0.996607
+botswana,random,LLM-S3,3,99.772727,99.807473,0.997538,0.998057
+botswana,random,LLM-S3,4,99.658832,99.693336,0.996304,0.996947
+botswana,random,LLM-S3,5,99.088838,98.925658,0.990125,0.990565
+botswana,random,LLM-S3,6,99.695933,99.755291,0.996706,0.997436
+botswana,random,LLM-S3,7,98.707716,97.981663,0.985998,0.982554
+botswana,random,LLM-S3,8,99.202431,99.050003,0.991358,0.991369
+botswana,random,LLM-S3,9,98.480820,97.790034,0.983539,0.980659
+botswana,random,LLM-S3,10,99.391866,99.351939,0.993410,0.993985
+botswana,random,LLM-S3,11,99.315068,99.408781,0.992580,0.993857
+botswana,random,LLM-S3,12,99.733232,99.787386,0.997110,0.997593
+botswana,random,LLM-S3,13,99.311927,99.407138,0.992545,0.994076
+botswana,random,LLM-S3,14,99.354594,99.435227,0.993008,0.993530
+botswana,random,LLM-S3,15,99.772469,99.746500,0.997535,0.997763
+botswana,random,LLM-S3,16,98.441065,98.740534,0.983113,0.986418
+botswana,random,LLM-S3,17,99.620781,99.611775,0.995891,0.996471
+botswana,random,LLM-S3,18,99.086062,98.807769,0.990096,0.989574
+botswana,random,LLM-S3,19,98.747628,98.845203,0.986433,0.985837
+botswana,random,LLM-S3,20,99.619482,99.675065,0.995877,0.996748
+botswana,random,LLM-S3,21,99.619627,99.685085,0.995879,0.996773
+botswana,random,LLM-S3,22,99.240122,99.331404,0.991768,0.993179
+botswana,random,LLM-S3,23,98.896079,99.127071,0.988040,0.990669
+botswana,random,LLM-S3,24,98.934145,99.061527,0.988451,0.990745
+botswana,random,LLM-S3,25,99.505139,99.570420,0.994638,0.995738
+botswana,random,LLM-S3,26,98.936978,98.425076,0.988483,0.985708
+botswana,random,LLM-S3,27,99.544246,99.613263,0.995062,0.995976
+botswana,random,LLM-S3,28,98.976109,99.080102,0.988907,0.990778
+botswana,random,LLM-S3,29,99.620349,99.670117,0.995886,0.996336
+botswana,block,Baseline MRG,0,93.379791,86.925049,0.916259,0.864473
+botswana,block,Baseline MRG,1,69.985359,74.377678,0.669270,0.701212
+botswana,block,Baseline MRG,2,97.837150,97.222927,0.973221,0.975996
+botswana,block,Baseline MRG,3,75.907781,78.671730,0.728318,0.760023
+botswana,block,Baseline MRG,4,77.777778,81.513231,0.744743,0.797217
+botswana,block,Baseline MRG,5,81.155235,82.982080,0.779115,0.802603
+botswana,block,Baseline MRG,6,81.012658,83.978993,0.781096,0.810479
+botswana,block,Baseline MRG,7,82.175503,83.715254,0.786668,0.837199
+botswana,block,Baseline MRG,8,87.567568,87.765255,0.856505,0.874734
+botswana,block,Baseline MRG,9,69.101124,81.538200,0.639949,0.711922
+botswana,block,Baseline MRG,10,86.238532,87.998483,0.832922,0.869107
+botswana,block,Baseline MRG,11,87.369985,88.855764,0.853150,0.888796
+botswana,block,Baseline MRG,12,85.430039,86.885530,0.835216,0.855021
+botswana,block,Baseline MRG,13,89.194139,89.795191,0.869373,0.870792
+botswana,block,Baseline MRG,14,81.497056,84.075299,0.781455,0.840144
+botswana,block,Baseline MRG,15,70.456365,72.364904,0.655570,0.692841
+botswana,block,Baseline MRG,16,66.158537,71.555310,0.592224,0.665381
+botswana,block,Baseline MRG,17,80.707666,80.758378,0.773499,0.782388
+botswana,block,Baseline MRG,18,83.486943,84.132298,0.806242,0.844132
+botswana,block,Baseline MRG,19,75.102041,78.841103,0.709349,0.760571
+botswana,block,Baseline MRG,20,89.123103,88.522727,0.871481,0.888804
+botswana,block,Baseline MRG,21,90.674228,91.385028,0.894138,0.906618
+botswana,block,Baseline MRG,22,87.581313,89.030600,0.860180,0.886508
+botswana,block,Baseline MRG,23,68.510834,71.384025,0.654177,0.659569
+botswana,block,Baseline MRG,24,85.006878,88.452285,0.806805,0.879329
+botswana,block,Baseline MRG,25,73.865500,76.913615,0.708851,0.752893
+botswana,block,Baseline MRG,26,76.666667,79.850712,0.736595,0.778625
+botswana,block,Baseline MRG,27,85.782901,88.136099,0.828943,0.866162
+botswana,block,Baseline MRG,28,85.807386,87.416337,0.836305,0.875795
+botswana,block,Baseline MRG,29,74.314069,79.189334,0.711056,0.756502
+botswana,block,"Baseline MRG, SVM of LLM-MRG",0,84.552846,76.433084,0.805484,0.744890
+botswana,block,"Baseline MRG, SVM of LLM-MRG",1,65.056125,70.276093,0.616856,0.646263
+botswana,block,"Baseline MRG, SVM of LLM-MRG",2,89.440204,87.975323,0.868507,0.894602
+botswana,block,"Baseline MRG, SVM of LLM-MRG",3,68.933718,72.660073,0.652407,0.686234
+botswana,block,"Baseline MRG, SVM of LLM-MRG",4,72.450533,75.022879,0.683939,0.738603
+botswana,block,"Baseline MRG, SVM of LLM-MRG",5,75.379061,77.739506,0.713958,0.740821
+botswana,block,"Baseline MRG, SVM of LLM-MRG",6,75.527426,78.516158,0.717500,0.769647
+botswana,block,"Baseline MRG, SVM of LLM-MRG",7,74.771481,75.216288,0.697492,0.757652
+botswana,block,"Baseline MRG, SVM of LLM-MRG",8,82.316602,80.918136,0.795866,0.818194
+botswana,block,"Baseline MRG, SVM of LLM-MRG",9,61.123596,72.309069,0.549216,0.640696
+botswana,block,"Baseline MRG, SVM of LLM-MRG",10,82.466871,84.874740,0.788504,0.833824
+botswana,block,"Baseline MRG, SVM of LLM-MRG",11,79.940565,80.913122,0.765789,0.820982
+botswana,block,"Baseline MRG, SVM of LLM-MRG",12,75.096277,76.796021,0.719169,0.763058
+botswana,block,"Baseline MRG, SVM of LLM-MRG",13,79.120879,79.460577,0.749729,0.754746
+botswana,block,"Baseline MRG, SVM of LLM-MRG",14,75.273339,76.054372,0.708123,0.760307
+botswana,block,"Baseline MRG, SVM of LLM-MRG",15,64.691753,67.356621,0.591361,0.631481
+botswana,block,"Baseline MRG, SVM of LLM-MRG",16,61.890244,68.053560,0.543329,0.602703
+botswana,block,"Baseline MRG, SVM of LLM-MRG",17,74.304971,73.810947,0.698929,0.724788
+botswana,block,"Baseline MRG, SVM of LLM-MRG",18,74.270353,74.952128,0.698599,0.747383
+botswana,block,"Baseline MRG, SVM of LLM-MRG",19,70.530612,72.969549,0.655821,0.709004
+botswana,block,"Baseline MRG, SVM of LLM-MRG",20,80.522766,79.834608,0.769147,0.799026
+botswana,block,"Baseline MRG, SVM of LLM-MRG",21,80.214241,80.859454,0.775205,0.801517
+botswana,block,"Baseline MRG, SVM of LLM-MRG",22,80.839740,81.464689,0.784107,0.813487
+botswana,block,"Baseline MRG, SVM of LLM-MRG",23,62.286768,64.675185,0.586137,0.602810
+botswana,block,"Baseline MRG, SVM of LLM-MRG",24,77.028886,77.396743,0.701510,0.787726
+botswana,block,"Baseline MRG, SVM of LLM-MRG",25,66.156370,70.158252,0.624002,0.677642
+botswana,block,"Baseline MRG, SVM of LLM-MRG",26,70.555556,72.447926,0.667243,0.720683
+botswana,block,"Baseline MRG, SVM of LLM-MRG",27,78.097983,80.493852,0.736727,0.784567
+botswana,block,"Baseline MRG, SVM of LLM-MRG",28,80.738595,82.187788,0.777713,0.828023
+botswana,block,"Baseline MRG, SVM of LLM-MRG",29,61.879743,68.404410,0.572312,0.636867
+botswana,block,"DoE smac, thesis design",0,92.334495,86.207258,0.902703,0.875232
+botswana,block,"DoE smac, thesis design",1,69.253294,73.145886,0.662099,0.672889
+botswana,block,"DoE smac, thesis design",2,95.801527,93.839953,0.947876,0.948489
+botswana,block,"DoE smac, thesis design",3,73.141210,78.306039,0.699430,0.716151
+botswana,block,"DoE smac, thesis design",4,78.462709,82.138560,0.753024,0.796456
+botswana,block,"DoE smac, thesis design",5,80.722022,81.704149,0.772565,0.801914
+botswana,block,"DoE smac, thesis design",6,78.129395,80.689751,0.747664,0.799543
+botswana,block,"DoE smac, thesis design",7,77.330896,78.808008,0.728194,0.795121
+botswana,block,"DoE smac, thesis design",8,85.559846,83.921864,0.833053,0.837832
+botswana,block,"DoE smac, thesis design",9,65.393258,77.380844,0.599346,0.647593
+botswana,block,"DoE smac, thesis design",10,82.670744,85.107772,0.789752,0.845006
+botswana,block,"DoE smac, thesis design",11,91.901932,93.080294,0.905923,0.928842
+botswana,block,"DoE smac, thesis design",12,84.852375,85.204608,0.828276,0.844394
+botswana,block,"DoE smac, thesis design",13,93.956044,94.034289,0.926395,0.922409
+botswana,block,"DoE smac, thesis design",14,80.571909,81.552673,0.770402,0.818856
+botswana,block,"DoE smac, thesis design",15,70.376301,70.484836,0.654628,0.680791
+botswana,block,"DoE smac, thesis design",16,66.158537,71.432846,0.595174,0.645450
+botswana,block,"DoE smac, thesis design",17,82.645324,83.833980,0.795679,0.818655
+botswana,block,"DoE smac, thesis design",18,85.407066,85.951583,0.828522,0.863584
+botswana,block,"DoE smac, thesis design",19,78.448980,80.944326,0.747189,0.794169
+botswana,block,"DoE smac, thesis design",20,86.087690,81.164040,0.835077,0.815266
+botswana,block,"DoE smac, thesis design",21,89.855072,90.117911,0.884786,0.894467
+botswana,block,"DoE smac, thesis design",22,83.973980,83.305752,0.819329,0.835591
+botswana,block,"DoE smac, thesis design",23,73.905025,75.835832,0.712579,0.719186
+botswana,block,"DoE smac, thesis design",24,82.668501,86.194407,0.776599,0.859044
+botswana,block,"DoE smac, thesis design",25,73.264079,75.583834,0.701805,0.738393
+botswana,block,"DoE smac, thesis design",26,77.222222,78.422920,0.742351,0.775980
+botswana,block,"DoE smac, thesis design",27,89.721422,91.424789,0.875981,0.906570
+botswana,block,"DoE smac, thesis design",28,83.562636,84.845150,0.810535,0.848465
+botswana,block,"DoE smac, thesis design",29,72.037361,75.176979,0.686465,0.692333
+botswana,block,LLM-S1,0,92.682927,85.211268,0.906834,0.844546
+botswana,block,LLM-S1,1,73.450464,77.316882,0.708147,0.699900
+botswana,block,LLM-S1,2,97.582697,97.512438,0.970072,0.977034
+botswana,block,LLM-S1,3,83.861671,85.592937,0.817879,0.845357
+botswana,block,LLM-S1,4,72.146119,74.961881,0.680088,0.722298
+botswana,block,LLM-S1,5,81.010830,81.989375,0.775802,0.816004
+botswana,block,LLM-S1,6,75.105485,77.576303,0.712257,0.775151
+botswana,block,LLM-S1,7,89.305302,89.469466,0.871803,0.902115
+botswana,block,LLM-S1,8,90.888031,87.361153,0.894048,0.888221
+botswana,block,LLM-S1,9,72.471910,83.699528,0.679846,0.719278
+botswana,block,LLM-S1,10,76.860347,80.166264,0.718826,0.796613
+botswana,block,LLM-S1,11,85.141159,86.498123,0.827458,0.863037
+botswana,block,LLM-S1,12,76.315789,78.767009,0.733583,0.754564
+botswana,block,LLM-S1,13,59.340659,62.204004,0.520187,0.606255
+botswana,block,LLM-S1,14,79.310345,80.851733,0.755415,0.802150
+botswana,block,LLM-S1,15,61.729384,62.706262,0.557780,0.601106
+botswana,block,LLM-S1,16,73.069106,78.605920,0.677708,0.728056
+botswana,block,LLM-S1,17,85.341196,88.019890,0.826817,0.859519
+botswana,block,LLM-S1,18,92.012289,91.588079,0.906224,0.916645
+botswana,block,LLM-S1,19,83.102041,82.429465,0.800196,0.834236
+botswana,block,LLM-S1,20,85.244519,77.118521,0.824715,0.757597
+botswana,block,LLM-S1,21,81.474480,82.521373,0.789768,0.807336
+botswana,block,LLM-S1,22,84.861029,85.083683,0.829191,0.851247
+botswana,block,LLM-S1,23,72.844629,75.315997,0.700449,0.715569
+botswana,block,LLM-S1,24,88.033012,90.460192,0.845221,0.905923
+botswana,block,LLM-S1,25,82.668125,84.117299,0.806461,0.824624
+botswana,block,LLM-S1,26,81.543210,80.944259,0.790729,0.809659
+botswana,block,LLM-S1,27,90.778098,92.051559,0.888186,0.921236
+botswana,block,LLM-S1,28,82.476466,82.845478,0.797747,0.834058
+botswana,block,LLM-S1,29,78.283713,80.026580,0.754384,0.761693
+botswana,block,LLM-MRG,0,92.915215,85.680751,0.909784,0.853371
+botswana,block,LLM-MRG,1,81.600781,84.325348,0.796884,0.820952
+botswana,block,LLM-MRG,2,96.310433,95.522388,0.954149,0.963932
+botswana,block,LLM-MRG,3,77.752161,79.971233,0.749421,0.786247
+botswana,block,LLM-MRG,4,71.765601,74.745734,0.676385,0.709343
+botswana,block,LLM-MRG,5,80.505415,82.562216,0.770093,0.802331
+botswana,block,LLM-MRG,6,67.721519,68.677667,0.625914,0.689567
+botswana,block,LLM-MRG,7,78.336380,77.019681,0.739391,0.787857
+botswana,block,LLM-MRG,8,94.131274,91.169216,0.931851,0.925553
+botswana,block,LLM-MRG,9,68.202247,80.603682,0.631089,0.681266
+botswana,block,LLM-MRG,10,88.277268,89.505363,0.857751,0.887774
+botswana,block,LLM-MRG,11,82.169391,84.638140,0.792934,0.843176
+botswana,block,LLM-MRG,12,79.460847,83.107977,0.768902,0.794075
+botswana,block,LLM-MRG,13,79.578755,82.251940,0.755225,0.785794
+botswana,block,LLM-MRG,14,85.534062,87.350631,0.829017,0.861485
+botswana,block,LLM-MRG,15,64.851882,66.324587,0.592956,0.638255
+botswana,block,LLM-MRG,16,76.219512,81.215558,0.713721,0.766060
+botswana,block,LLM-MRG,17,82.645324,81.223116,0.792854,0.762883
+botswana,block,LLM-MRG,18,91.781874,91.722502,0.903545,0.918473
+botswana,block,LLM-MRG,19,84.816327,83.509903,0.820242,0.845342
+botswana,block,LLM-MRG,20,88.448567,82.555167,0.862265,0.836551
+botswana,block,LLM-MRG,21,76.811594,78.830612,0.737444,0.753198
+botswana,block,LLM-MRG,22,87.522176,88.582294,0.859324,0.888161
+botswana,block,LLM-MRG,23,73.167358,75.291513,0.704121,0.725856
+botswana,block,LLM-MRG,24,91.059147,92.467890,0.884351,0.927444
+botswana,block,LLM-MRG,25,75.724440,79.219050,0.730677,0.760706
+botswana,block,LLM-MRG,26,69.259259,70.048277,0.651907,0.687650
+botswana,block,LLM-MRG,27,91.066282,91.986980,0.891846,0.920857
+botswana,block,LLM-MRG,28,80.955829,82.302231,0.780213,0.827491
+botswana,block,LLM-MRG,29,78.984238,81.217247,0.762648,0.765762
+botswana,block,LLM-S3,0,94.076655,88.028169,0.924718,0.890089
+botswana,block,LLM-S3,1,82.723280,85.804917,0.809845,0.815536
+botswana,block,LLM-S3,2,95.674300,93.905473,0.946212,0.950197
+botswana,block,LLM-S3,3,76.080692,76.448322,0.730549,0.755218
+botswana,block,LLM-S3,4,70.395738,73.048399,0.660096,0.704344
+botswana,block,LLM-S3,5,88.158845,89.884245,0.860297,0.887701
+botswana,block,LLM-S3,6,64.697609,65.367186,0.590614,0.655219
+botswana,block,LLM-S3,7,89.031079,87.360968,0.868400,0.890434
+botswana,block,LLM-S3,8,94.826255,93.292439,0.940144,0.937907
+botswana,block,LLM-S3,9,71.235955,82.339004,0.665544,0.701807
+botswana,block,LLM-S3,10,87.359837,88.905473,0.846348,0.884247
+botswana,block,LLM-S3,11,75.260030,78.342528,0.712142,0.772540
+botswana,block,LLM-S3,12,75.224647,79.462793,0.720747,0.773442
+botswana,block,LLM-S3,13,91.117216,93.232634,0.892605,0.896765
+botswana,block,LLM-S3,14,79.562658,82.702753,0.758599,0.813336
+botswana,block,LLM-S3,15,70.776621,70.317467,0.658389,0.693046
+botswana,block,LLM-S3,16,75.101626,79.834332,0.700456,0.758066
+botswana,block,LLM-S3,17,85.172704,83.208687,0.823088,0.782179
+botswana,block,LLM-S3,18,92.012289,91.272473,0.906133,0.916960
+botswana,block,LLM-S3,19,82.204082,77.998788,0.788874,0.785837
+botswana,block,LLM-S3,20,90.556492,86.732272,0.887713,0.877395
+botswana,block,LLM-S3,21,79.332073,81.224079,0.766302,0.789134
+botswana,block,LLM-S3,22,81.017150,81.633652,0.785596,0.832380
+botswana,block,LLM-S3,23,72.014753,74.437601,0.691346,0.714423
+botswana,block,LLM-S3,24,89.270977,91.526634,0.861207,0.914643
+botswana,block,LLM-S3,25,65.773647,67.651642,0.620120,0.665461
+botswana,block,LLM-S3,26,68.518519,68.644510,0.643678,0.671679
+botswana,block,LLM-S3,27,87.512008,88.611197,0.848688,0.881539
+botswana,block,LLM-S3,28,76.611151,77.555067,0.730133,0.780387
+botswana,block,LLM-S3,29,78.575598,80.069963,0.757564,0.770734
