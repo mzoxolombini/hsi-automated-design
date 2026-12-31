@@ -25,6 +25,8 @@ Overall accuracy (%), mean of 30 test runs. These numbers come from the chapters
 
 `+` and `-`: significantly better or worse than the Taguchi baseline.
 
+The number of cycles isn't matched. The Taguchi DoE varied only the colony size and the limit, with 30 cycles, whereas ILSABC and GAABC chose between 100 and 1,000. Part of their gain in Kapur's entropy may come from longer runs. A baseline with the same number of cycles was not tested (`configs/thresholding.yaml`).
+
 ## Watershed transform (Chapter 8)
 
 | Scene | WS (Taguchi) | PSO-WS | GA-WS |
@@ -93,4 +95,19 @@ Control experiments (`hsi-ad controls`), mean OA. `*`: significantly different f
 | Block | Salinas | 94.91 | 94.76 | 89.96 * | 76.38 * |
 | Block | Botswana | 81.25 | 82.47 * | 82.31 * | 53.99 * |
 
-The same features are as accurate without region growing, so the gain of LLM-MRG comes from how it describes the pixels and their surroundings.
+Without region growing, the same features are not significantly less accurate on any scene. The gain of LLM-MRG therefore comes mainly from how it describes the pixels and their surroundings. The controls were run only for LLM-MRG, not for LLM-S1 or LLM-S3.
+
+## Comparison across paradigms (Chapter 11)
+
+Gain in mean OA of the automated design over its DoE baseline, in percentage points. `*`: significant difference.
+
+| Scene | Thresholding (K = 9) | Watershed | Edge detection | Region growing, random split | Region growing, block split |
+|---|---|---|---|---|---|
+| Indian Pines | -1.08 | +0.14 | +1.15 * | +10.18 * | +3.54 * |
+| Pavia University | +0.96 | +0.59 * | +0.11 | +4.41 * | +7.36 * |
+| Salinas | -0.55 | +2.31 * | -0.01 | +4.40 * | +9.78 * |
+| Botswana | +3.80 | -2.10 * | +16.48 * | +6.93 * | +0.40 |
+
+Each value is for the better automated design (ILSABC or GAABC, PSO-WS or GA-WS). On Botswana, GA-WS lost 31.23 points. Edge detection is shown for the main design split; its gain on Botswana was not reproduced on the 30 further design splits. For region growing, the baseline is the best DoE design (SMAC). The gains were computed from unrounded values, so they may differ by 0.01 from the tables above.
+
+The pipelines have different design objectives and classification stages, so this table compares complete pipelines and doesn't rank the segmentation methods. The LaTeX source of the figure is [`figures/fig11_oa_gain.tex`](figures/fig11_oa_gain.tex).

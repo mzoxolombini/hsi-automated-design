@@ -1,0 +1,38 @@
+% Figure 11.1 of the thesis: mean OA gain of each automated design over its DoE baseline.
+% Values: docs/results.md. Thresholding at K = 9; edge-based on the main design split. Needs \usepackage{tikz}.
+\begin{tikzpicture}[x=0.97cm, y=0.36cm,
+        lab/.style={rotate=90, font=\footnotesize, inner sep=2pt}]
+        \definecolor{cthr}{HTML}{4C78A8}\definecolor{cws}{HTML}{F2A541}
+        \definecolor{cedge}{HTML}{3A9E7A}\definecolor{crg}{HTML}{8C4A8F}
+        % axis and grid
+        \foreach \y in {-5,0,5,10,15,20} {
+            \draw[black!15] (0,\y) -- (14.2,\y);
+            \node[left, font=\footnotesize] at (0,\y) {$\y$};
+        }
+        \node[rotate=90, font=\footnotesize] at (-1.0,7.5) {Gain in mean OA (percentage points)};
+        % bars: x / value / colour / label
+        \foreach \x/\v/\c/\t in {
+            0.25/-1.08/cthr/$-1.08$, 0.85/0.14/cws/$+0.14$, 1.45/1.15/cedge/$+1.15^{*}$, 2.05/10.18/crg/$+10.18^{*}$,
+            3.75/0.96/cthr/$+0.96$, 4.35/0.59/cws/$+0.59^{*}$, 4.95/0.11/cedge/$+0.11$, 5.55/4.41/crg/$+4.41^{*}$,
+            7.25/-0.55/cthr/$-0.55$, 7.85/2.31/cws/$+2.31^{*}$, 8.45/-0.01/cedge/$-0.01$, 9.05/4.40/crg/$+4.40^{*}$,
+            10.75/3.80/cthr/$+3.80$, 11.35/-2.10/cws/$-2.10^{*}$, 11.95/16.48/cedge/$+16.48^{*}$, 12.55/6.93/crg/$+6.93^{*}$} {
+            \fill[\c] (\x,0) rectangle ++(0.55,\v);
+            \ifdim\v pt<0pt \node[lab, anchor=east] at (\x+0.275,\v) {\t};
+            \else \node[lab, anchor=west] at (\x+0.275,\v) {\t}; \fi
+        }
+        % region growing on the block split
+        \foreach \x/\v/\t in {2.65/3.54/$+3.54^{*}$, 6.15/7.36/$+7.36^{*}$, 9.65/9.78/$+9.78^{*}$, 13.15/0.40/$+0.40$} {
+            \draw[crg, thick, fill=crg!20] (\x+0.02,0) rectangle ++(0.51,\v);
+            \node[lab, anchor=west] at (\x+0.275,\v) {\t};
+        }
+        \draw[thick] (0,0) -- (14.2,0);
+        \foreach \x/\d in {1.725/Indian Pines, 5.225/Pavia University, 8.725/Salinas Valley, 12.225/Botswana}
+            \node[font=\small] at (\x,-6.4) {\d};
+        % legend
+        \foreach \x/\y/\c/\t in {0.3/-8.6/cthr/Thresholding ($K=9$), 5.0/-8.6/cws/Watershed, 9.7/-8.6/cedge/Edge-based, 0.3/-10.3/crg/Region growing (random split)} {
+            \fill[\c] (\x,\y-0.4) rectangle ++(0.4,0.8);
+            \node[right, font=\footnotesize] at (\x+0.45,\y) {\t};
+        }
+        \draw[crg, thick, fill=crg!20] (7.0,-10.7) rectangle ++(0.4,0.8);
+        \node[right, font=\footnotesize] at (7.45,-10.3) {Region growing (block split)};
+    \end{tikzpicture}
