@@ -9,7 +9,7 @@ A meta-optimiser, the high-level algorithm (HLA), designs a classical segmentati
 | Multilevel thresholding | 7 | ABC maximising Kapur's entropy | Taguchi L16 | ILS and GA | colony size, limit, cycles, step range |
 | Watershed transform | 8 | Marker-controlled watershed | Taguchi L16 | PSO and GA | smoothing, gradient, bands, marker depth, compactness, minimum area |
 | Edge detection | 9 | HED network, frozen, fused with one classical detector | Taguchi L16 | ILS | the detector and its settings, from a pool of 98 |
-| Region growing | 10 | MRG-ASVM | MRG-ASVM, and OFAT, grid search, Taguchi L25 and SMAC | LLM-driven evolutionary search | the code that forms and describes regions |
+| Region growing | 10 | Modified region growing (MRG) | Baseline MRG, MRG-ASVM, and OFAT, grid search, Taguchi L25 and SMAC | LLM-driven evolutionary search | the code that forms and describes regions |
 
 ## Install
 
@@ -128,7 +128,7 @@ Not compared yet: the other paradigms on Botswana, the watershed searches on Pav
 ```
 configs/                    scenes, protocol, one file per paradigm, reference values
 data/                       scenes and HED weights (not committed)
-docs/                       thesis results, notes on the HED pipelines
+docs/                       thesis results, notes on the HED pipelines, source of Figure 11.1
 records/llm_search/         prompts, replies, designs and scores of the three LLM searches
 records/region_growing_tests/  every test run of Chapter 10 and its control experiments
 src/hsi_ad/
