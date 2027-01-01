@@ -25,7 +25,32 @@ Overall accuracy (%), mean of 30 test runs. These numbers come from the chapters
 
 `+` and `-`: significantly better or worse than the Taguchi baseline.
 
-The number of cycles isn't matched. The Taguchi DoE varied only the colony size and the limit, with 30 cycles, whereas ILSABC and GAABC chose between 100 and 1,000. Part of their gain in Kapur's entropy may come from longer runs. A baseline with the same number of cycles was not tested (`configs/thresholding.yaml`).
+The design spaces aren't matched. The Taguchi L16 varied only the colony size and the limit, with 30 cycles, whereas ILSABC and GAABC chose between 100 and 1,000 cycles and also set the step range. A further Taguchi design, an L25(5^4) array over the same four parameters as ILSABC and GAABC, was run as a reference (Chapter 11, Limitations). Its mean Kapur's entropy is higher than both in all 12 cases with K of 4 or more, with 150 ABC runs against several thousand for one tuning run. The gain of ILSABC and GAABC in Kapur's entropy therefore appears to come from the wider design space, not from the search.
+
+Mean Kapur's entropy over the 30 test runs, and mean CPU time of one tuning run:
+
+| Scene | K | ABC (L16) | ILSABC | GAABC | Taguchi L25 | ILSABC, s | GAABC, s |
+|---|---|---|---|---|---|---|---|
+| Indian Pines | 3 | 15.6333 | 15.6336 | 15.6336 | 15.6336 | 2.9 | 17.4 |
+| | 4 | 18.6079 | 18.6114 | 18.6115 | 18.6117 | 3.5 | 20.9 |
+| | 7 | 25.9976 | 26.0316 | 26.0337 | 26.0927 | 15.0 | 45.2 |
+| | 9 | 30.3121 | 30.4163 | 30.4332 | 30.4761 | 31.1 | 66.1 |
+| Pavia University | 3 | 15.3784 | 15.3796 | 15.3797 | 15.3794 | 2.9 | 17.2 |
+| | 4 | 18.1470 | 18.1599 | 18.1585 | 18.1634 | 4.0 | 20.5 |
+| | 7 | 25.8281 | 25.8986 | 25.8906 | 25.9483 | 11.0 | 42.8 |
+| | 9 | 30.2495 | 30.3736 | 30.3651 | 30.5071 | 21.3 | 63.7 |
+| Salinas | 3 | 15.6902 | 15.6909 | 15.6913 | 15.6913 | 3.1 | 16.6 |
+| | 4 | 18.6690 | 18.6804 | 18.6790 | 18.6818 | 3.7 | 19.4 |
+| | 7 | 26.4371 | 26.4919 | 26.5013 | 26.5216 | 13.9 | 52.5 |
+| | 9 | 30.8309 | 30.9499 | 30.9882 | 31.0984 | 20.0 | 59.7 |
+| Botswana | 3 | 14.5607 | 14.5613 | 14.5613 | 14.5613 | 3.3 | 16.7 |
+| | 4 | 17.3313 | 17.3418 | 17.3404 | 17.3426 | 3.7 | 20.6 |
+| | 7 | 24.6746 | 24.6699 | 24.6699 | 24.8057 | 12.3 | 55.5 |
+| | 9 | 28.8712 | 29.0981 | 29.1041 | 29.1221 | 33.9 | 72.6 |
+
+The L25 levels of the colony size, limit and cycles are those of `design_space` in `configs/thresholding.yaml`; the step range has the levels 0.2, 0.6, 1.0, 1.4 and 1.8. Each design was run six times and scored by the larger-the-better S/N ratio. The times were measured with the original ABC, which was compiled C; the Numba version here is slower. GAABC took 2.1 to 6.0 times as long as ILSABC.
+
+The L25 column was repeated with the functions of this repository on 1 January 2027: 15 of the 16 values are identical to four decimals, and Pavia University at K = 9 gives 30.5072. There is no `hsi-ad` command for this reference yet.
 
 ## Watershed transform (Chapter 8)
 
